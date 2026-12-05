@@ -11,7 +11,271 @@
  * Set active: false for teams that are not yet operational.
  */
 
-import type { Team } from "@/lib/types";
+import type { Team, TeamMember } from "@/lib/types";
+
+/**
+ * ── GEEK ROOM GTBIT — TEAM ROSTER (PRESIDENT, LEADS & CO-LEADS) ──────────────
+ * Replace placeholder entries below when member names, photos, and intros arrive:
+ * 1. Put portrait photos in `/public/images/team/` (e.g. `/images/team/president.jpg`).
+ * 2. Replace bracketed strings (`"[...]"`) with real names, intros, and focuses.
+ * 3. Add verified `github`, `linkedin`, or `twitter` URLs in `links`.
+ */
+const OVAL_PALETTE = [
+  "#8db7bc", // sage-teal
+  "#e7c786", // warm sand amber
+  "#caa085", // terracotta tan
+  "#d2d5e8", // soft cool mist
+] as const;
+
+export const teamRoster: TeamMember[] = [
+  // ── Executive Bracket: President & Vice President (2) ──────────────────
+  {
+    id: "president",
+    name: "[President Name]", // PLACEHOLDER — replace with President's full name
+    role: "President",
+    category: "executive",
+    domain: "Executive · Geek Room GTBIT",
+    avatarUrl: null, // PLACEHOLDER — e.g. "/images/team/president.jpg"
+    backdropColor: OVAL_PALETTE[0],
+    intro: "[Add the President's introduction here.]", // PLACEHOLDER
+    focus: "[Leading Geek Room GTBIT across all 9 technical and non-technical domains.]", // PLACEHOLDER
+    links: {},
+  },
+  {
+    id: "vice-president",
+    name: "[Vice President Name]", // PLACEHOLDER — replace with Vice President's full name
+    role: "Vice President",
+    category: "executive",
+    domain: "Executive · Geek Room GTBIT",
+    avatarUrl: null, // PLACEHOLDER — e.g. "/images/team/vice-president.jpg"
+    backdropColor: OVAL_PALETTE[1],
+    intro: "[Add the Vice President's introduction here.]", // PLACEHOLDER
+    focus: "[Co-leading chapter operations, domain coordination, and campus initiatives.]", // PLACEHOLDER
+    links: {},
+  },
+
+  // ── Technical Domain Leads (4) ─────────────────────────────────────────
+  {
+    id: "lead-web-dev",
+    name: "[Web Dev Lead Name]",
+    role: "Web Development Lead",
+    category: "lead",
+    domain: "Web Development",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[0],
+    intro: "[Add the Web Development Lead's introduction here.]",
+    focus: "[Frontend, full-stack architecture, and Geek Room web platform.]",
+    links: {},
+  },
+  {
+    id: "lead-ai-ml",
+    name: "[AI / ML Lead Name]",
+    role: "AI / ML Lead",
+    category: "lead",
+    domain: "AI / Machine Learning",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[1],
+    intro: "[Add the AI / ML Lead's introduction here.]",
+    focus: "[Deep learning, LLM workflows, and applied ML workshops.]",
+    links: {},
+  },
+  {
+    id: "lead-dsa-cp",
+    name: "[DSA & CP Lead Name]",
+    role: "DSA & CP Lead",
+    category: "lead",
+    domain: "DSA & Competitive Programming",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[2],
+    intro: "[Add the DSA & CP Lead's introduction here.]",
+    focus: "[Algorithms, problem-solving sessions, and contest prep.]",
+    links: {},
+  },
+  {
+    id: "lead-cybersecurity",
+    name: "[Cybersecurity Lead Name]",
+    role: "Cybersecurity Lead",
+    category: "lead",
+    domain: "Cybersecurity",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[3],
+    intro: "[Add the Cybersecurity Lead's introduction here.]",
+    focus: "[Ethical hacking, CTFs, and network defense.]",
+    links: {},
+  },
+
+  // ── Non-Tech & Creative Domain Leads (5) ───────────────────────────────
+  {
+    id: "lead-design",
+    name: "[Design Lead Name]",
+    role: "Design Lead",
+    category: "lead",
+    domain: "Design",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[0],
+    intro: "[Add the Design Lead's introduction here.]",
+    focus: "[UI/UX, visual systems, posters, and brand direction.]",
+    links: {},
+  },
+  {
+    id: "lead-social-media",
+    name: "[Social Media Lead Name]",
+    role: "Social Media Lead",
+    category: "lead",
+    domain: "Social Media",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[1],
+    intro: "[Add the Social Media Lead's introduction here.]",
+    focus: "[Reels, campus storytelling, and digital presence.]",
+    links: {},
+  },
+  {
+    id: "lead-evm",
+    name: "[Events Management Lead Name]",
+    role: "Events Management Lead",
+    category: "lead",
+    domain: "Events Management (EVM)",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[2],
+    intro: "[Add the EVM Lead's introduction here.]",
+    focus: "[Stage flow, workshops, logistics, and campus event ops.]",
+    links: {},
+  },
+  {
+    id: "lead-content",
+    name: "[Content Lead Name]",
+    role: "Content Lead",
+    category: "lead",
+    domain: "Content",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[3],
+    intro: "[Add the Content Lead's introduction here.]",
+    focus: "[Technical writing, announcements, and editorial copy.]",
+    links: {},
+  },
+  {
+    id: "lead-outreach",
+    name: "[Outreach Lead Name]",
+    role: "Outreach Lead",
+    category: "lead",
+    domain: "Outreach",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[0],
+    intro: "[Add the Outreach Lead's introduction here.]",
+    focus: "[Collaborations, speakers, sponsors, and campus PR.]",
+    links: {},
+  },
+
+  // ── Domain Co-Leads (9) ────────────────────────────────────────────────
+  {
+    id: "colead-web-dev",
+    name: "[Web Dev Co-Lead Name]",
+    role: "Web Development Co-Lead",
+    category: "co-lead",
+    domain: "Web Development",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[0],
+    intro: "[Add the Web Development Co-Lead's introduction here.]",
+    focus: "[Supporting full-stack builds and peer code reviews.]",
+    links: {},
+  },
+  {
+    id: "colead-ai-ml",
+    name: "[AI / ML Co-Lead Name]",
+    role: "AI / ML Co-Lead",
+    category: "co-lead",
+    domain: "AI / Machine Learning",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[1],
+    intro: "[Add the AI / ML Co-Lead's introduction here.]",
+    focus: "[Co-leading ML experiments and study groups.]",
+    links: {},
+  },
+  {
+    id: "colead-dsa-cp",
+    name: "[DSA & CP Co-Lead Name]",
+    role: "DSA & CP Co-Lead",
+    category: "co-lead",
+    domain: "DSA & Competitive Programming",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[2],
+    intro: "[Add the DSA & CP Co-Lead's introduction here.]",
+    focus: "[Guiding weekly problem sets and mock contests.]",
+    links: {},
+  },
+  {
+    id: "colead-cybersecurity",
+    name: "[Cybersecurity Co-Lead Name]",
+    role: "Cybersecurity Co-Lead",
+    category: "co-lead",
+    domain: "Cybersecurity",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[3],
+    intro: "[Add the Cybersecurity Co-Lead's introduction here.]",
+    focus: "[Co-running CTF nights and security walkthroughs.]",
+    links: {},
+  },
+  {
+    id: "colead-design",
+    name: "[Design Co-Lead Name]",
+    role: "Design Co-Lead",
+    category: "co-lead",
+    domain: "Design",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[0],
+    intro: "[Add the Design Co-Lead's introduction here.]",
+    focus: "[Event graphics, motion assets, and Figma kits.]",
+    links: {},
+  },
+  {
+    id: "colead-social-media",
+    name: "[Social Media Co-Lead Name]",
+    role: "Social Media Co-Lead",
+    category: "co-lead",
+    domain: "Social Media",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[1],
+    intro: "[Add the Social Media Co-Lead's introduction here.]",
+    focus: "[Campaign production and campus community highlights.]",
+    links: {},
+  },
+  {
+    id: "colead-evm",
+    name: "[Events Management Co-Lead Name]",
+    role: "Events Management Co-Lead",
+    category: "co-lead",
+    domain: "Events Management (EVM)",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[2],
+    intro: "[Add the EVM Co-Lead's introduction here.]",
+    focus: "[Venue coordination, scheduling, and speaker support.]",
+    links: {},
+  },
+  {
+    id: "colead-content",
+    name: "[Content Co-Lead Name]",
+    role: "Content Co-Lead",
+    category: "co-lead",
+    domain: "Content",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[3],
+    intro: "[Add the Content Co-Lead's introduction here.]",
+    focus: "[Editorial stories, event recaps, and technical blogs.]",
+    links: {},
+  },
+  {
+    id: "colead-outreach",
+    name: "[Outreach Co-Lead Name]",
+    role: "Outreach Co-Lead",
+    category: "co-lead",
+    domain: "Outreach",
+    avatarUrl: null,
+    backdropColor: OVAL_PALETTE[0],
+    intro: "[Add the Outreach Co-Lead's introduction here.]",
+    focus: "[Inter-college invites and partner relations.]",
+    links: {},
+  },
+];
 
 export const teams: Team[] = [
   {

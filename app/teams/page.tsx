@@ -1,119 +1,103 @@
 /**
  * Geek Room — Teams Page (/teams)
  *
- * Design: "Meet Your Dream Team" panel — centered serif-italic accent
- * heading inside a large rounded panel, with a 3-column grid of
- * portrait team cards (see components/features/TeamCard.tsx).
- *
- * Clicking/tapping a card opens the lead's full introduction
- * (TeamLeadDialog): bio, current focus, welcome note, social links.
+ * Matches the reference layout in `images/Screenshot_20261125_155651.png`
+ * adapted cleanly to Geek Room GTBIT's dark architectural canvas:
+ * - Split top editorial header ("Meet Our Team:" eyebrow + display heading left,
+ *   introductory paragraph right)
+ * - Signature tall pill-oval portraits (`aspect-[4/5] rounded-full`) with soft
+ *   colored matte backdrops covering President, Domain Leads, and Co-Leads
+ * - Clickable cards opening a modal for each member's full intro & social links
+ * - Bottom Join CTA paired with the sweeping geometric ribbon accent
  *
  * CONTENT STATUS:
- * - All lead names/photos are PLACEHOLDER — cards currently show the
- *   team name and a labeled monogram placeholder in the photo slot.
- *   When a lead's `avatarUrl` is set in lib/data/teams.ts, the real
- *   photo renders automatically.
- * - Social link buttons render only for verified links; the disabled
- *   X button is a "coming soon" placeholder.
- * See docs/CONTENT_STATUS.md for the full checklist.
+ * Member names, portraits (`avatarUrl`), and intros are structured placeholders
+ * in `lib/data/teams.ts` ready to be populated with real GTBIT chapter members.
  */
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import ScrollReveal from "@/components/animations/ScrollReveal";
-import TeamCard from "@/components/features/TeamCard";
-import { getActiveTeams, teams } from "@/lib/data/teams";
+import TeamMemberGrid from "@/components/features/TeamMemberGrid";
+import { teamRoster } from "@/lib/data/teams";
 
 export const metadata: Metadata = {
   title: "Teams",
   description:
-    "Meet the Geek Room teams — find the domain that matches your interests.",
+    "Meet Geek Room GTBIT's President, Vice President, domain leads, and co-leads across all 9 technical and creative domains.",
 };
 
 export default function TeamsPage() {
-  const activeTeams = getActiveTeams();
-  const plannedTeams = teams.filter((team) => !team.active);
-  const activeCount = activeTeams.length;
-
   return (
-    <div className="section-padding relative overflow-hidden">
-      {/* Ambient glow behind the panel — decorative */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-24 flex justify-center"
-      >
-        <div
-          className="h-[460px] w-[860px] max-w-full rounded-full opacity-50"
-          style={{
-            background:
-              "radial-gradient(ellipse, var(--color-gr-accent-glow) 0%, transparent 65%)",
-          }}
-        />
-      </div>
-
-      <div className="container-gr relative">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1 text-sm text-[var(--color-gr-subtle)] hover:text-[var(--color-gr-accent)] transition-colors mb-6"
-        >
-          <ArrowLeft size={14} /> Home
-        </Link>
-
-        {/* Main panel */}
-        <div className="rounded-3xl border border-[var(--color-gr-border)] bg-[var(--color-gr-surface)] p-8 md:p-14">
-          {/* Heading */}
-          <ScrollReveal className="text-center">
-            <h1 className="text-headline font-bold tracking-tight text-[var(--color-gr-white)]">
-              Meet Your{" "}
-              <span className="font-serif italic tracking-normal">
-                Dream Team
-              </span>
-            </h1>
-          </ScrollReveal>
-          <ScrollReveal delay={0.08} className="text-center">
-            <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[var(--color-gr-subtle)]">
-              {activeCount} dedicated teams, each with its own focus, lead, and
-              culture — tap a team to meet its lead.
+    <div className="relative flex-1 overflow-x-clip bg-black">
+      <div className="mx-auto max-w-[1220px] px-5 sm:px-8 lg:px-10 pt-10 sm:pt-14 pb-12">
+        {/* Top Split Editorial Header */}
+        <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+          <div>
+            <p className="font-sans text-sm font-semibold tracking-wide text-[var(--color-gr-accent-2)]">
+              Meet Our Team:
             </p>
-          </ScrollReveal>
+            <h1 className="mt-2 font-sans text-[2rem] sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight leading-[1.1] text-white">
+              Bringing Passion and
+              <br />
+              Expertise Together
+            </h1>
+          </div>
 
-          {/* Team cards */}
-          <ScrollReveal
-            stagger={0.12}
-            y={30}
-            scale={0.97}
-            className="mt-12 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3"
-          >
-            {activeTeams.map((team) => (
-              <TeamCard key={team.id} team={team} />
-            ))}
-          </ScrollReveal>
+          <p className="max-w-md text-sm sm:text-base leading-relaxed text-[var(--m-text-muted)]">
+            Welcome to our team page, highlighting our President &amp; Vice
+            President, domain leads, and co-leads guiding Geek Room GTBIT across
+            9 disciplines. Click any profile to read their introduction.
+          </p>
+        </header>
 
-          {/* Planned teams note */}
-          {plannedTeams.length > 0 && (
-            <ScrollReveal delay={0.1} className="mt-12 text-center">
-              <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-gr-muted)]">
-                More teams on the way —{" "}
-                {plannedTeams.map((team) => team.name).join(" & ")} coming soon
-              </p>
-            </ScrollReveal>
-          )}
-        </div>
+        {/* Member Grid — inline alternating oval & rounded-square cards */}
+        <TeamMemberGrid members={teamRoster} />
 
-        {/* Join CTA */}
-        <ScrollReveal delay={0.15} className="mt-8 text-center">
-          <p className="text-sm text-[var(--color-gr-subtle)]">
-            Found your place?{" "}
+        {/* Bottom CTA ("Interested in joining our team?") */}
+        <div className="relative z-10 mt-20 sm:mt-24 pb-4">
+          <h2 className="font-sans text-2xl sm:text-[1.75rem] font-bold tracking-tight text-white">
+            Interested in joining our dynamic team?
+          </h2>
+          <p className="mt-2 text-base text-[var(--m-text-muted)]">
+            Check out our{" "}
             <Link
               href="/join"
-              className="font-semibold text-[var(--color-gr-accent)] hover:underline"
+              className="font-medium text-white underline underline-offset-4 decoration-[var(--color-gr-accent)] transition-colors hover:text-[var(--m-teal-bright)]"
             >
-              Join Geek Room
+              join page
             </Link>{" "}
-            — open to all students, no experience required.
+            for more information.
           </p>
-        </ScrollReveal>
+        </div>
+      </div>
+
+      {/* Signature Bottom Geometric Ribbon Wave matching Reference Screenshot */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative w-full overflow-hidden pt-2"
+      >
+        <svg
+          viewBox="0 0 1440 130"
+          fill="none"
+          preserveAspectRatio="none"
+          className="block h-20 sm:h-28 lg:h-32 w-full"
+        >
+          {/* Main sweeping S-curve bar */}
+          <path
+            d="M0 112 H500 C610 112 650 30 765 30 H1210"
+            stroke="var(--color-gr-accent)"
+            strokeWidth="36"
+            strokeLinecap="butt"
+          />
+          {/* Secondary bottom right accent bar */}
+          <path
+            d="M915 112 H1440"
+            stroke="var(--color-gr-accent-2)"
+            strokeWidth="36"
+            strokeLinecap="butt"
+            opacity="0.88"
+          />
+        </svg>
       </div>
     </div>
   );

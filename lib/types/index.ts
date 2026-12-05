@@ -37,6 +37,32 @@ export interface TeamLead {
   };
 }
 
+export type TeamRoleCategory = "executive" | "lead" | "co-lead";
+
+export interface TeamMember {
+  id: string;
+  /** Full name — prefix placeholder with "[" until confirmed (e.g. "[President Name]") */
+  name: string;
+  /** Displayed role subtitle (e.g. "President", "Web Development Lead") */
+  role: string;
+  category: TeamRoleCategory;
+  /** Domain or executive wing */
+  domain: string;
+  /** Path relative to /public — e.g. "/images/team/president.jpg" */
+  avatarUrl: string | null;
+  /** Soft solid matte backdrop fill behind the pill-oval portrait */
+  backdropColor: string;
+  /** Short intro shown when clicking/tapping the member portrait */
+  intro: string;
+  /** Optional current focus / wing highlight shown inside intro modal */
+  focus: string;
+  links: {
+    github?: string;
+    linkedin?: string;
+    twitter?: string;
+  };
+}
+
 export interface Team {
   id: TeamDomain;
   name: string;
@@ -235,6 +261,161 @@ export interface SocietyStory {
   goals: MissionGoal[];
   /** Why Geek Room is different from a generic college club */
   differentiators: Differentiator[];
+}
+
+// ============================================================
+// DOMAIN (Homepage domains section)
+// ============================================================
+
+export type DomainType = "tech" | "non-tech";
+
+export interface Domain {
+  id: string;
+  type: DomainType;
+  name: string;
+  shortName: string;
+  /** Lucide icon name */
+  icon: string;
+  tagline: string;
+  description: string;
+  skills: string[];
+  /** CSS token or inline color — must contrast against --color-gr-surface */
+  color: string;
+}
+
+// ============================================================
+// STAT BAR (Homepage stats strip)
+// ============================================================
+
+export interface StatItem {
+  value: string;
+  label: string;
+  note?: string;
+}
+
+// ============================================================
+// MISTRAL-STRUCTURE HOMEPAGE SECTIONS (lib/data/mistralHome.ts)
+// ============================================================
+
+export type PixelIconName =
+  | "globe"
+  | "brain"
+  | "code"
+  | "shield"
+  | "palette"
+  | "share"
+  | "calendar"
+  | "feather"
+  | "users"
+  | "blocks"
+  | "spark"
+  | "terminal"
+  | "arrowRight"
+  | "chevronDown"
+  | "check";
+
+export interface MarqueeTile {
+  id: string;
+  index: string;
+  name: string;
+  category: "tech" | "non-tech" | "chapter";
+  icon: PixelIconName;
+  accent: string;
+}
+
+export interface StringNodeItem {
+  id: string;
+  label: string;
+  highlighted: boolean;
+  icon?: PixelIconName;
+  accent?: string;
+}
+
+export interface PillarSectionItem {
+  id: string;
+  navLabel: string;
+  heading: string;
+  description: string;
+  ctaLabel: string;
+  ctaHref: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
+  diagramType: "flow-grid" | "markitecture" | "bento-cascade" | "gtbit-chapter";
+  highlights: string[];
+}
+
+export type PillarVisualKind =
+  | "web"
+  | "aiml"
+  | "dsa"
+  | "cyber"
+  | "design"
+  | "social"
+  | "evm"
+  | "content"
+  | "outreach"
+  | "workshops"
+  | "reviews"
+  | "sprints"
+  | "opensource"
+  | "campus"
+  | "founded"
+  | "domains"
+  | "governance";
+
+export interface PillarSubCard {
+  id: string;
+  tag: string;
+  title: string;
+  description: string;
+  categoryGroup?: string;
+  visual: PillarVisualKind;
+  accent: string;
+  primaryCtaLabel: string;
+  primaryCtaHref: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
+}
+
+export interface RazorpayPillarItem {
+  id: string;
+  index: string;
+  navLabel: string;
+  shortLabel: string;
+  badge?: string;
+  accent: string;
+  heading: string;
+  subtitle: string;
+  ctaLabel: string;
+  ctaHref: string;
+  filterTabs?: string[];
+  cards: PillarSubCard[];
+}
+
+export interface DomainShowcaseGroup {
+  id: string;
+  title: string;
+  progressColor: string;
+  icon: PixelIconName;
+  summaryTitle: string;
+  highlightLine: string;
+  domains: {
+    name: string;
+    shortTag: string;
+    description: string;
+    skills: string[];
+    accent: string;
+  }[];
+  footerNote: string;
+}
+
+export interface GoDeeperCard {
+  id: string;
+  icon: PixelIconName;
+  title: string;
+  description: string;
+  href: string;
+  linkLabel: string;
 }
 
 // ============================================================

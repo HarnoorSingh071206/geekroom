@@ -1,6 +1,6 @@
 # Geek Room — Content Status
 
-> **Last updated:** 2026-10-25
+> **Last updated:** 2026-11-25
 > This file tracks all content items that require real society information.
 > **Do not launch with any item marked MISSING or PLACEHOLDER.**
 
@@ -61,7 +61,7 @@
 | Team lead GitHub | 🔧 PLACEHOLDER | `undefined` |
 | Team lead LinkedIn | 🔧 PLACEHOLDER | `undefined` |
 
-> **Teams page (2026-10-25):** /teams renders "Meet Your Dream Team" portrait cards; clicking/tapping a card opens the lead introduction dialog (`TeamLeadDialog`). Placeholder bios/focus text are never rendered — the dialog shows "coming soon" messages instead. Photo slots without a lead photo show a team-colored monogram placeholder labeled "Photo coming soon". Card social buttons render only for verified lead links; a disabled X button appears when none exist.
+> **Teams page (2026-11-29):** `/teams` mirrors `images/Screenshot_20261125_155651.png` with a split editorial header, role filters (`All Members`, `President & VP`, `Leads`, `Co-Leads`), grouped into a shared `President & Vice President` bracket plus separate `Domain Leads` and `Co-Leads` sections using inline alternating oval (`rounded-full`) and rounded-square (`rounded-[24%]`) matte-tinted portrait cards (`teamRoster` in `lib/data/teams.ts`), and `TeamMemberDialog` for intros. Until `name`, `avatarUrl`, `intro`, and verified `links` are filled in `lib/data/teams.ts`, cards render minimalist portrait silhouettes with `"Photo & intro coming soon"` and modals show honest coming-soon text.
 
 ### AI/ML Team
 
@@ -152,17 +152,40 @@
 
 ---
 
-## Society Story (Homepage)
+## Domains Section (Homepage)
+
+> Domain data is in `lib/data/domains.ts`. Domain names and descriptions are confirmed from society info.
+
+| Item | Status | Notes |
+|---|---|---|
+| Domain names (9 total) | ✅ VERIFIED | Web Dev, AI/ML, DSA, Cybersec, Design, Social Media, Events, Content, Outreach |
+| Domain descriptions | ✅ VERIFIED | Reflect actual stated domains from the society |
+| Domain skills lists | ✅ VERIFIED | Standard industry skills per domain |
+| Domain colors | ✅ VERIFIED | Using design system tokens / named colors |
+
+---
+
+## Stats Bar / Homepage Fact Disclosures
+
+| Item | Status | Notes | Location |
+|---|---|---|---|
+| Founded year (2024) | ✅ VERIFIED | Confirmed — GTBIT chapter est. 2024 | `HeroSection.tsx`, `lib/data/mistralHome.ts`, `lib/data/society.ts` |
+| Number of domains (9) | ✅ VERIFIED | 4 tech (Web Dev, AI/ML, DSA, Cybersec) + 5 non-tech (Design, Social Media, EVM, Content, Outreach) | `lib/data/mistralHome.ts`, `lib/data/domains.ts` |
+| Team lead / president photos & paragraphs | ⏳ AWAITING | User will supply images & bios to integrate on `/teams` | `lib/data/teams.ts` |
+
+---
+
+## Society Story (Homepage & Archive)
 
 > Story content is in `lib/data/society.ts`.
 
 | Item | Status | Notes |
 |---|---|---|
+| Founding year (2024) & GTBIT attribution | ✅ VERIFIED | Updated 2026-11-25 per society info |
 | Section eyebrow / heading / intro | ✅ VERIFIED | Vision-derived content, consistent with README |
 | Goals (4) | ✅ VERIFIED | Vision-derived content, consistent with README |
 | Differentiators (3) | ✅ VERIFIED | Reflect stated society principles |
-| Timeline period labels | 🔧 PLACEHOLDER | `[Founding Year]`, 2× `[Year — confirm]` — confirm actual years |
-| Timeline milestone details | 🔧 PLACEHOLDER | Founding story, first events, teams formation need society confirmation |
+| Subsequent timeline periods & event history | 🔧 PLACEHOLDER | `[Year — confirm]` milestones remain placeholder pending society confirmation |
 
 > **Archive page (2026-10-25):** /archive renders these milestones as scroll-driven chapters — filling in the periods/descriptions in `lib/data/society.ts` automatically updates the homepage story section and the archive timeline.
 

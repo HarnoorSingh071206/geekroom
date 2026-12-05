@@ -191,3 +191,26 @@
 - All canvas engines read tokens at runtime, so future palette changes propagate automatically
 
 **Status:** Final.
+
+
+---
+
+## Decision 011 — 2026-11-24
+**Floating Frosted Glass Capsule Navbar (Luminous-style Symmetrical 3-Zone Architecture)**
+
+**Context:** The user requested matching the header/navbar from reference screenshot (`images/Screenshot_20261124_205056.png`), featuring a floating dark frosted glass capsule bar with symmetrical layout and a high-contrast white pill CTA button.
+
+**Decision:**
+1. **Floating Capsule Container:** Replace full-width sticky header with a centered floating pill bar (`rounded-full`, `max-w-6xl`, `fixed top-3 sm:top-5 md:top-6 inset-x-0`).
+2. **Glassmorphism Backdrop:** Styled with `backdrop-blur-xl md:backdrop-blur-2xl`, translucent dark background (`bg-[#0e1017]/65` at top, `bg-[#0c0d14]/85` on scroll), and fine border glow (`border border-white/12` + inner specular highlight).
+3. **Symmetrical 3-Zone Layout:**
+   - **Left Zone:** Navigation routes (`Teams`, `Events`, `Projects`).
+   - **Center Zone:** Symmetrical brand mark `< GEEK ROOM / >` with geometric uppercase tracking and signature teal/orange brackets.
+   - **Right Zone:** Secondary links (`Archive`, `Discord`) + high-contrast solid white pill CTA button (`GET STARTED` linking to `/join`).
+4. **Mobile Experience:** Floating pill persists with brand logo on left, compact white pill `GET STARTED` CTA, and accessible mobile menu button triggering an animated frosted dropdown panel.
+
+**Consequences:**
+- Maintains full keyboard navigation, screen reader accessibility, and skip-to-content support.
+- Reuses `motion/react` for smooth active route indicators and mobile drawer animations.
+
+**Status:** Final.

@@ -1,16 +1,16 @@
 # Geek Room — Next Steps
 
-> **Last updated:** 2026-10-26 | **Current Milestone:** 1 — Visual Foundation (Milestone 0 Verified & Complete)
+> **Last updated:** 2026-11-28 | **Current Milestone:** 1 — Visual Foundation (Homepage Architecture + Razorpay Scroll-Stacking Pillars)
 
 ---
 
 ## Current State
 
-**Milestone 0: Project Foundation is 100% complete and verified.**
+**Homepage Razorpay-style scroll-stacking pillars redesign is implemented and verified.**
 - `npx tsc --noEmit`: 0 errors
 - `npm run lint`: 0 errors, 0 warnings
-- `npm run build`: 0 errors (all routes statically prerendered)
-- Documentation and AI contract in place.
+- Preserved: `LogoScene` (3D `<GR/>` blinking eyes + revolving laptop/trophy/can, rendered in `LogoShowcaseSection` above `Footer`), `HeroCanvas`, floating frosted capsule `Navigation`, and `ChinkuRobot` (Striker GR-7).
+- Homepage sections (`app/page.tsx`): `HeroSection` (Mistral architectural rails, geometric corner animations, centered headline with red `GTBIT` + launch bar) → `DomainMarquee` (monochrome grey marquee tiles that jump and light up in color on hover) → `StringsSection` (interactive 2D physics SVG string node graph) → `StickyPillarsSection` (Razorpay-style sticky tab bar + scroll-linked stacking pillar cards with large bold typography across Technical Domains, Non-Tech & Creative, Workshops & Shipping, and GTBIT Est. 2024) → `DomainShowcaseAccordion` (Razorpay Agentic Suite-style wireframe/dashed lines with smooth bottom dissolve + alternating staggered frosted cards across all 9 GTBIT domains) → `LogoShowcaseSection` (`.mistral-shell`-framed radial stage bridging smoothly from `DomainShowcaseAccordion` with the 3D `<GR/>` emblem above `Footer`) → `Footer` (compact open footer + `GEEKROOM GTBIT`).
 
 **Recent Completed Work:**
 - Contrast and background overshadowing overhaul:

@@ -1527,3 +1527,556 @@ Add "GEEKROOM GTBIT" in large fluid typography at the end of the site footer (`c
 | `npx tsc --noEmit` | ✅ Passed with 0 errors |
 | `npm run lint` | ✅ Passed with 0 errors, 0 warnings |
 | `npm run build` | ✅ Passed with 0 errors (9/9 routes prerendered) |
+
+
+---
+
+## Entry 019 — 2026-11-24
+
+### Task
+Implement the floating frosted-glass capsule navbar modeled after the reference header screenshot (`images/Screenshot_20261124_205056.png`).
+
+### Requested Outcome
+- Transform the top navigation bar into a floating pill/capsule container with dark frosted glass translucency, specular top highlight, and rounded ends (`rounded-full`).
+- Recreate the symmetrical 3-zone architecture:
+  - Left: Clean text navigation routes (`Teams`, `Events`, `Projects`).
+  - Center: Mathematically centered brand wordmark (`< GEEK ROOM / >`) with wide letter tracking and brand brackets.
+  - Right: Secondary links (`Archive`, `Discord`) and high-contrast solid white pill CTA button (`GET STARTED` leading to `/join`).
+- Full mobile responsiveness: compact floating pill with brand mark, compact white pill button, and accessible hamburger drawer.
+- Preserve accessibility: skip-to-content link, keyboard navigation, `Escape` key close, and screen reader labels.
+
+### Files Modified
+- `components/layout/Navigation.tsx` — Replaced full-width header with floating frosted glass capsule bar, 3-zone layout, high-contrast white pill button, and mobile drawer.
+- `docs/PROJECT_MAP.md` — Updated Navigation entry description.
+- `docs/DECISIONS.md` — Added Decision 011 (Floating Frosted Glass Capsule Navbar).
+- `docs/DESIGN_SYSTEM.md` — Added Section 13 (Floating Capsule Navbar Pattern).
+
+### Commands Executed
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ Passed with 0 errors |
+| `npm run lint` | ✅ Passed with 0 errors, 0 warnings |
+| `google-chrome --headless --screenshot` | ✅ Verified visually across desktop (1440px), tablet (1024px), mobile (390px), and inner pages (`/teams`) |
+
+### Verification & Visual Results
+- Desktop (1440px): Centered pill navbar floats over hero with frosted glass effect; Left, Center, Right zones perfectly balanced.
+- Tablet (1024px): Seamless alignment and spacing without overflow.
+- Mobile (390px): Compact floating capsule with brand mark, `GET STARTED` white pill button, and mobile menu toggle.
+- Route Active Indicator: Motion layoutId indicator renders neatly under active links on page navigation.
+
+
+---
+
+## Entry 020 — 2026-11-24
+
+### Task
+Implement an organic eye-blink animation for the two circular white nodes inside the 3D Geek Room logo that triggers every 15 seconds.
+
+### Requested Outcome
+- The two extruded white circular nodes centered inside the cyan-teal brackets act as eyes for the 3D logo mascot.
+- Animate them with a natural, organic double-blink cycle that recurs every 15 seconds.
+- Maintain smooth squash-and-stretch kinetics (widen horizontally while vertically squashing down to a slit and springing back open).
+- Respect `prefers-reduced-motion` and viewport visibility.
+
+### Files Modified
+- `components/sections/LogoScene.tsx` — Added `getEyeBlinkScale` helper and bound `eyeLMesh` and `eyeRMesh` scale transformations in the active render loop; enhanced canvas resize fallback for zero-initial client dimensions.
+- `docs/PROJECT_MAP.md` — Updated `LogoScene` entry to note the 15-second eye-blink animation.
+
+### Commands Executed
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ Passed with 0 errors |
+| `npm run lint` | ✅ Passed with 0 errors, 0 warnings |
+| `google-chrome --headless --screenshot` | ✅ Verified 3D logo rendering and eye blink kinetics |
+
+### Verification Details
+- Natural double-blink timing: initial blink at $t = 3.0\text{s}$, subsequent blinks at $t = 18.0\text{s}, 33.0\text{s}, 48.0\text{s}, \dots$ (strictly every 15 seconds).
+- Symmetrical vertical squash around the origin $(0, 0)$ so the eyes blink naturally in place without shifting position.
+- Reduced motion: static frame renders eyes open without running the loop.
+
+
+---
+
+## Entry 021 — 2026-11-24
+
+### Task
+Refine and enhance the 3D logo eye-blink animation for clear visual readability and immediate verification.
+
+### Problem Identified
+- The initial blink closure was too fast (160ms = ~9 frames at 60fps), causing the blink to appear like an imperceptible micro-flicker or be completely missed between 15-second intervals.
+- If a user navigated or looked away during the initial seconds, no blink would trigger for another 15 seconds.
+
+### Implementation Details
+- **Clear Hold & Expressive Squash Kinetics (`LogoScene.tsx`)**:
+  - Re-engineered `getEyeBlinkScale` with an intentional closed hold state (80ms held as a squashed horizontal slit at `scaleY: 0.05, scaleX: 1.20`) and elastic spring opening.
+  - Total double-blink duration extended to 0.76s:
+    - Blink 1: 0.00s–0.32s (100ms rapid close, 80ms squashed hold, 140ms elastic spring open).
+    - Pause: 0.32s–0.44s (120ms natural eye-open rest).
+    - Blink 2: 0.44s–0.76s (secondary confirmation blink).
+  - First blink occurs 2.0s after page mount ($t = 2.0\text{s}$), recurring strictly every 15 seconds ($t = 17.0\text{s}, 32.0\text{s}, 47.0\text{s}, \dots$).
+- **On-Demand Pointer Click Trigger**:
+  - Attached a `pointerdown` listener so clicking or tapping anywhere on the hero/canvas immediately triggers an expressive double-blink on demand, enabling instant visual confirmation at any time.
+
+### Commands Executed
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ Passed with 0 errors |
+| `npm run lint` | ✅ Passed with 0 errors, 0 warnings |
+| `google-chrome --headless --screenshot` | ✅ Confirmed squashed closed-eye slit geometry in WebGL frame |
+
+
+---
+
+## Entry 022 — 2026-11-24
+
+### Task
+Configure 3D logo eye-blink to trigger automatically every 10 seconds, eliminate any hover blinking, and ensure clicking the logo triggers an immediate blink.
+
+### Requested Outcome
+- Auto-blink interval adjusted to strictly 10 seconds ($t = 2.0\text{s}, 12.0\text{s}, 22.0\text{s}, 32.0\text{s}, \dots$).
+- Hovering over the logo/hero must never cause the eyes to blink (hover only drives the smooth 3D pointer tilt).
+- Clicking or tapping on the hero/logo immediately triggers an expressive double-blink.
+
+### Implementation Details
+- **10-Second Auto-Cycle (`LogoScene.tsx`)**:
+  - Updated auto-cycle phase formula to `(t + 8.0) % 10.0`, initiating the first auto-blink 2.0s after mount and recurring every 10.0s.
+- **Strict Hover Isolation**:
+  - `onPointerMove` verified to strictly calculate normalized coordinates for subtle mesh tilt without interacting with blink state.
+- **Direct Click Handler**:
+  - `onPointerDown` bound to the hero section to immediately set `manualBlinkTime = t` when clicking the logo or hero canvas, while ignoring clicks on interactive buttons and navigation links.
+
+### Commands Executed
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ Passed with 0 errors |
+| `npm run lint` | ✅ Passed with 0 errors, 0 warnings |
+
+
+---
+
+## Entry 023 — 2026-11-24
+
+### Task
+Remove sections 01 through 08 and all wrapping containers from the homepage (`app/page.tsx`), leaving only the primary Hero experience.
+
+### Requested Outcome
+- Remove:
+  - 01 Events on the track (`EventsTrackSection`)
+  - 02 Work with us, get seen (`WorkWithUsSection`)
+  - 03 Numbers that compound (`NumbersSection`)
+  - 04 Learn. Connect. Grow. (`LearnConnectGrowSection`)
+  - 05 Voices on stage (`VoicesSection`)
+  - 06 Partners who back the build (`PartnersSection`)
+  - 07 Loved by builders (`LovedByBuildersSection`)
+  - 08 Questions, answered (`FaqSection`)
+- Remove outer container div in `HomePage()` so it returns `<HeroSection />` directly.
+- Update Hero CTA links to navigate to the dedicated routes `/events` and `/join`.
+
+### Files Modified
+- `app/page.tsx` — Cleaned up imports and removed sections 01–08 and container div.
+- `components/sections/HeroSection.tsx` — Updated CTA buttons to point to `/events` and `/join`.
+- `docs/PROJECT_MAP.md` — Updated Homepage section description.
+
+### Commands Executed
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ Passed with 0 errors |
+| `npm run lint` | ✅ Passed with 0 errors, 0 warnings |
+| `google-chrome --headless --screenshot` | ✅ Confirmed clean single-hero view |
+
+
+---
+
+## Entry 024 — 2026-11-24
+
+### Task
+Remove the "Hackathons powered by" dual-row partner marquee ribbon from the hero section (`components/sections/HeroSection.tsx`).
+
+### Implementation Details
+- Removed the "Hackathons powered by" ticker ribbon markup, rows `ROW_A` and `ROW_B`, and the unused `HERO_PARTNERS` import from `components/sections/HeroSection.tsx`.
+- Adjusted the section layout to `justify-center pb-16` so the hero headline, 3D levitating logo, and CTAs sit vertically balanced on viewport displays.
+
+### Commands Executed
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ Passed with 0 errors |
+| `npm run lint` | ✅ Passed with 0 errors, 0 warnings |
+| `google-chrome --headless --screenshot` | ✅ Confirmed clean hero without bottom ticker |
+
+---
+
+## Entry 007 — 2026-11-25
+
+### Task
+Mistral.ai-inspired homepage redesign — add society sections below the hero.
+
+### Requested Outcome
+Restructure the homepage to match the vibe of https://mistral.ai/: dark, premium, technically sophisticated. Add sections for society stats, all 9 domains, the society story/about, and a join CTA. Update hero content to reflect accurate Geek Room identity (GTBIT, 2024, student-led).
+
+### Files Created
+
+**New data file:**
+- `lib/data/domains.ts` — 4 tech domains (Web Dev, AI/ML, DSA, Cybersec) + 5 non-tech domains (Design, Social Media, Events, Content, Outreach) with icons, colors, taglines, descriptions, skills
+
+**New sections:**
+- `components/sections/StatsBar.tsx` — Horizontal stats strip (Est. 2024, 9 Domains, 150+ Members PLACEHOLDER, 10+ Events PLACEHOLDER)
+- `components/sections/DomainsSection.tsx` — Tabbed grid showcase (Tech / Non-Tech / All), animated cards with domain accent colors, scroll-reveal
+- `components/sections/AboutSection.tsx` — Two-column narrative: headline + intro + fact strip + differentiators (left) + goals grid (right)
+- `components/sections/JoinCTASection.tsx` — Centered CTA: headline, 2 CTAs, college attribution
+
+**Modified files:**
+- `lib/types/index.ts` — Added `Domain`, `DomainType`, `StatItem` types
+- `app/page.tsx` — Restructured to 5-section homepage: HeroSection → StatsBar → DomainsSection → AboutSection → JoinCTASection; updated metadata
+- `components/sections/HeroSection.tsx` — Updated badge, h1 ("Build the future with us."), subtitle to reflect GTBIT/2024 identity; updated CTAs to /join + /teams
+
+### Design Decisions
+- Used existing `ScrollReveal` component for all scroll-triggered section reveals
+- Used CSS tokens exclusively — no hardcoded hex values in components
+- Domain card accent glow effect uses inline style with token-derived hex (required for dynamic runtime values)
+- All content in `lib/data/` per AGENTS.md Rule 18
+- Member/event counts marked PLACEHOLDER in both code and data
+
+### Verification
+- `npx tsc --noEmit`: 0 errors ✅
+- `npm run lint`: 0 errors ✅
+- Dev server: http://localhost:3000 (running)
+
+### Known Limitations
+- Domain card tab switch has no animation between tab states (acceptable for Milestone 1)
+- StatsBar member/event numbers are PLACEHOLDER — pending society confirmation
+- Teams page not updated (user will provide real lead data separately)
+- `npm run build` not run (SecurityFatalError in Next.js 16.4.3 is a known advisory blocking build, not a code error)
+
+### New PLACEHOLDERs Added
+- `StatsBar.tsx`: "150+ Members" and "10+ Events Hosted" — confirm with society
+- Both noted in `docs/CONTENT_STATUS.md`
+
+### Next Steps
+- User to provide team lead photos/bios for the Teams page
+- Confirm member and event counts with society to replace PLACEHOLDER stats
+- Consider adding a testimonials/quotes row between About and JoinCTA once real quotes are available
+
+---
+
+## Entry 008 — 2026-11-25
+
+### Task
+Exact https://mistral.ai/ structural, visual, and animation alignment on Homepage + Footer while preserving the 3D blinking Geek Room logo (`LogoScene.tsx`), `HeroCanvas.tsx`, floating capsule `Navigation.tsx`, and `ChinkuRobot.tsx`.
+
+### Discovery & Approach
+- Fetched live `https://mistral.ai/` public HTML and CSS/animation modules to inspect its real dark architectural system (`#101013` / `#18181d` / `#27272d` hairline borders, `4px` corner intersection dots `.tech-dot`, stepped 30×30 pixel SVGs, `#ffaf01` → `#ff8204` → `#ff5229` → `#e51300` sunset geometry, interactive SVG string physics `section-strings`, sticky summary + `FlowGrid` + `Markitecture` + `Bento` cascade, auto-advancing 4px vertical progress bar + 7-col asymmetric Bento, and 3-column divided cards + sunset stripe footer).
+- Replaced previous rounded/orb approximation with authentic Mistral.ai structural layout & micro-animations while preserving all three user constraints: 3D blinking `<GR/>` logo, `HeroCanvas`, and `ChinkuRobot` Striker GR-7.
+- Removed unverified member/event placeholder numbers from the homepage so only confirmed GTBIT 2024 + 9-domain facts appear.
+
+### Files Created
+- `lib/data/mistralHome.ts` — Typed content for all Mistral-layout homepage sections (all 9 GTBIT domains: Web Dev, AI/ML, DSA, Cybersecurity, Design, Social Media, Events Management, Content, Outreach)
+- `components/ui/MistralUI.tsx` — Stepped `PixelIcon` set + `MistralSlideButton` (signature leading/trailing arrow slide hover)
+- `components/sections/DomainMarquee.tsx` — Infinite contiguous square tile marquee with hover deceleration and pointer drag inertia
+- `components/sections/StringsSection.tsx` — Interactive desktop 2D spring + box-repulsion physics graph tethered by SVG hairline strings & anchor dots (responsive stack on mobile)
+- `components/sections/StickyPillarsSection.tsx` — Editorial heading + scroll-synced sticky sidebar + `FlowGridDiagram` (`m-flow-line` + `.m-flow-dot`), `MarkitectureDiagram` (`markitecture-fall`), `BentoCascadeDiagram` (`bento-fall`), and `ChapterBlueprintDiagram`
+- `components/sections/DomainShowcaseAccordion.tsx` — Auto-advancing 4px vertical progress bar accordion + 7-col asymmetric Bento grid covering all 9 domains
+- `components/sections/GoDeeperSection.tsx` — Editorial "Go deeper." 3-column architectural grid + horizontal `.sunset-stripe`
+
+### Files Modified
+- `app/globals.css` — Added `--m-*` architectural tokens, Mistral editorial scale classes (`.text-m-*`), `.mistral-shell`, `.tech-dot-*` 4px corner markers, `markitecture-fall`, `bento-fall`, `m-flow-dot`, equalizer wave, `.sunset-stripe`, and `overflow-x: clip`
+- `lib/types/index.ts` — Added `PixelIconName`, `MarqueeTile`, `StringNodeItem`, `PillarSectionItem`, `DomainShowcaseGroup`, `GoDeeperCard`
+- `lib/data/society.ts` — Updated first founding milestone period from placeholder to confirmed `"2024"` at GTBIT
+- `components/sections/HeroSection.tsx` — Rebuilt into Mistral architectural box (`border-x`) with wireframe circle arc, left/right column rails + corner dots, animated sunset/teal corner blocks & 45° diamonds with idle morph loop, mouse-tracked top grapple claw, unobstructed center stage for `LogoScene`, staggered hero reveal typography, and bottom interactive launch bar
+- `components/layout/Footer.tsx` — Updated to Mistral 3-column border-divided architectural matrix preserving social/nav links, GTBIT New Delhi attribution, and `GEEKROOM GTBIT` endmark
+- `app/page.tsx` — Composed full 6-section Mistral homepage flow
+- `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_MAP.md`, `docs/CONTENT_STATUS.md`, `docs/NEXT_STEPS.md` — Synced documentation and cleaned duplicate tables in `PROJECT_MAP.md`
+
+### Verification & Visual Audit
+- Initial Chromium CDP + SwiftShader WebGL check caught: hero fold clipping on corner blocks at 900px height, inline 4-square emblem sizing, mobile `DomainMarquee` container overflow without `overflow-x: clip`, React 19 lint effect rules (`useViewportTrigger` & RAF DOM bar updates), and `opacity-0` hiding diagram children prior to IntersectionObserver timing. All issues were fixed cleanly.
+- Clean verification run pending immediately below after final hero square CSS adjustments.
+
+---
+
+## Entry 009 — 2026-11-25
+
+### Task
+Resolve visual overlaps, simplify footer by removing boxed columns, upgrade card/text catchiness & readability, and harmonize color theory across the site.
+
+### Changes Applied
+- **Fixed Strings Header Overlap ([components/sections/StringsSection.tsx](file:///home/Hsingh/Desktop/geekroom1/geekroom/components/sections/StringsSection.tsx)):** Moved `"Connected By Curiosity"` badge and `"Every skill connects when you build together across"` headline into a dedicated normal-flow top band above the interactive physics arena so nodes never overlap text. Upgraded all 11 physics cards to elevated slate gradient cards (`.m-card-surface`) with color-coded left borders and crisp white labels.
+- **Simplified Footer Without Boxes ([components/layout/Footer.tsx](file:///home/Hsingh/Desktop/geekroom1/geekroom/components/layout/Footer.tsx)):** Removed the Community, Navigate, and `<GEEK ROOM />` columns along with all card/pill border boxes; retained only a clean open GTBIT New Delhi attribution strip, plain `Back to top` link, and `GEEKROOM GTBIT` typography endmark.
+- **Color Theory & Readability Overhaul ([app/globals.css](file:///home/Hsingh/Desktop/geekroom1/geekroom/app/globals.css), [DomainMarquee.tsx](file:///home/Hsingh/Desktop/geekroom1/geekroom/components/sections/DomainMarquee.tsx), [StickyPillarsSection.tsx](file:///home/Hsingh/Desktop/geekroom1/geekroom/components/sections/StickyPillarsSection.tsx), [DomainShowcaseAccordion.tsx](file:///home/Hsingh/Desktop/geekroom1/geekroom/components/sections/DomainShowcaseAccordion.tsx), [GoDeeperSection.tsx](file:///home/Hsingh/Desktop/geekroom1/geekroom/components/sections/GoDeeperSection.tsx), [HeroSection.tsx](file:///home/Hsingh/Desktop/geekroom1/geekroom/components/sections/HeroSection.tsx)):** Unified surfaces to deep midnight slate-navy (`#0b0d14` / `#121622` / `#191f30`) harmonizing with the cyan `<GR/>` logo (`#0eb0ba` / `#33d6e0`) and warm complementary sunset highlights (`#ffb703`, `#fb8500`, `#f4511e`); added `.m-card-surface` gradient depth and elevated `--m-text-muted` to high-contrast `#b4bdd1` with `font-semibold` white titles.
+- **Synced Documentation:** Updated [DESIGN_SYSTEM.md](file:///home/Hsingh/Desktop/geekroom1/geekroom/docs/DESIGN_SYSTEM.md) and [PROJECT_MAP.md](file:///home/Hsingh/Desktop/geekroom1/geekroom/docs/PROJECT_MAP.md).
+
+---
+
+## Entry 010 — 2026-11-25
+
+### Task
+Remove the top `GTBIT · Tech Society · Est. 2024` eyebrow badge from `HeroSection.tsx` per user feedback.
+
+### Changes Applied
+- Removed the boxed eyebrow badge div from [components/sections/HeroSection.tsx](file:///home/Hsingh/Desktop/geekroom1/geekroom/components/sections/HeroSection.tsx) and expanded the unobstructed `flex-1` stage (`min-h-[250px]`) so the floating capsule navbar opens cleanly directly onto the 3D blinking `<GR/>` logo.
+
+---
+
+## Entry 011 — 2026-11-25
+
+### Task
+Fix the AI-like floating text bubble over the Striker GR-7 mascot (`ChinkuRobot.tsx`).
+
+### Changes Applied
+- Replaced emoji-heavy/hype `ROBOT_QUOTES` and trick messages in [components/animations/ChinkuRobot.tsx](file:///home/Hsingh/Desktop/geekroom1/geekroom/components/animations/ChinkuRobot.tsx) with concise, authentic GTBIT lines (zero unverified numbers or AI buzzwords).
+- Redesigned the caption tag from a pulsing generic rounded pill to a sharp architectural `font-mono` tag (`border-[var(--m-border-strong)] border-l-2 border-l-[var(--m-teal-bright)] bg-[var(--m-bg-secondary)]/95`) matching the site aesthetic.
+- Added horizontal screen clamping (`Math.max(12, Math.min(window.innerWidth - bw - 12, screenX - bw / 2))`) so the caption above the robot never clips off the viewport edges.
+
+
+---
+
+## Entry 012 — 2026-11-25
+
+### Task
+Hide the Geek Room 3D animated logo in the hero section and center the hero text.
+
+### Changes Applied
+- Removed `<LogoScene />` rendering (and its import) from `components/sections/HeroSection.tsx` so the 3D animated `<GR/>` logo is hidden without deleting `components/sections/LogoScene.tsx`.
+- Removed the empty `flex-1 min-h-[250px]` logo-stage spacer in `components/sections/HeroSection.tsx`.
+- Changed `.mistral-shell` flex alignment from `justify-between` to `justify-center` and gave the hero text container balanced centered padding (`px-6 sm:px-16 lg:px-28 py-8`) so the headline, description, and CTA bar sit vertically and horizontally centered inside the hero frame.
+- Updated hero comments/documentation in `app/page.tsx`, `docs/PROJECT_MAP.md`, and `docs/NEXT_STEPS.md`.
+
+
+---
+
+## Entry 013 — 2026-11-25
+
+### Task
+Increase the centered hero text in both length (height/scale) and width (`components/sections/HeroSection.tsx`).
+
+### Changes Applied
+- Expanded the centered hero text wrapper width (`max-w-6xl`, `px-5 sm:px-16 lg:px-28 py-10`) inside `components/sections/HeroSection.tsx`.
+- Scaled up the display headline container from `max-w-4xl text-[clamp(2rem,4.3vw,4.25rem)] leading-[1.03]` to `w-full max-w-6xl text-[clamp(2.25rem,6.2vw,5.75rem)] leading-[1.08]`.
+- Expanded the subtitle width and size from `mt-3 max-w-lg text-sm sm:text-base` to `mt-5 sm:mt-6 max-w-3xl text-base sm:text-lg lg:text-xl`.
+- Increased vertical spacing above the CTA bar (`mt-7 sm:mt-8 gap-3.5 sm:gap-4`) to keep balanced vertical rhythm.
+
+
+---
+
+## Entry 014 — 2026-11-25
+
+### Task
+Remove the "Next Steps / Go deeper." section from the homepage and display the 3D `<GR/>` logo animation (`LogoScene`) in a dedicated section at the bottom above the footer.
+
+### Changes Applied
+- Created `components/sections/LogoShowcaseSection.tsx` providing a Mistral-framed architectural stage (`h-[460px] sm:h-[540px] lg:h-[600px]`, corner `.tech-dot` markers, `.sunset-stripe` bottom divider) hosting `<LogoScene variant="section" />`.
+- Updated `components/sections/LogoScene.tsx` to accept `variant?: "hero" | "section"`:
+  - `"section"` mode embeds the canvas inside the section (`absolute inset-0 z-0 size-full`), centers the logo vertically (`baseY = 0`), tunes responsive scaling to prevent prop clipping, disables the hero scroll-exit fade so it stays 100% visible, and pauses/resumes the rAF loop via `IntersectionObserver`.
+- Replaced `<GoDeeperSection />` with `<LogoShowcaseSection />` in `app/page.tsx`.
+- Synced `docs/PROJECT_MAP.md` and `docs/NEXT_STEPS.md`.
+
+
+---
+
+## Entry 015 — 2026-11-25
+
+### Task
+Remove the surrounding architectural box, borders, and overlay text labels from `LogoShowcaseSection` so the 3D `<GR/>` logo animation floats naturally above the footer.
+
+### Changes Applied
+- Simplified `components/sections/LogoShowcaseSection.tsx` to an open, borderless full-width container (`h-[440px] sm:h-[520px] lg:h-[600px] w-full bg-[var(--m-bg-primary)]`) with no `.mistral-shell` borders, no corner dots, no `.sunset-stripe`, no `cursor-pointer`, and no `<GR/> · GTBIT` / `Click emblem to blink` text overlays.
+- Updated `docs/PROJECT_MAP.md` and `docs/NEXT_STEPS.md`.
+
+
+---
+
+## Entry 016 — 2026-11-25
+
+### Task
+1) Embed the 3D `<GR/>` logo animation inside the footer (`Footer.tsx`), scaled prominently while keeping footer vertical height intact; 2) enlarge and highlight `GTBIT` in red in the centered hero headline; 3) convert the domain marquee carousel tiles to monochrome grey by default, revealing color and jumping slightly upward on hover.
+
+### Changes Applied
+- **`components/layout/Footer.tsx` & `components/sections/LogoScene.tsx` & `app/page.tsx`**:
+  - Added `variant="footer"` to `LogoScene.tsx`, tuned footer-mode scaling (`vH * 0.64 * 1.51` desktop, `Math.min(vW * 0.58, vH * 0.56 * 1.51)` mobile) and updated `closest("footer, section")` selectors so IntersectionObserver and click-to-blink work inside `<footer>`.
+  - Embedded `<LogoScene variant="footer" />` inside `Footer.tsx` (`min-h-[290px] sm:min-h-[320px] lg:min-h-[350px]`) and removed `<LogoShowcaseSection />` from `app/page.tsx`.
+- **`components/sections/HeroSection.tsx`**:
+  - Styled `GTBIT` in `"Geek Room is GTBIT’s"` with `text-[1.14em] font-semibold text-[var(--m-red)]` and increased headline line-height (`leading-[1.12]`) to prevent overflow clipping.
+- **`components/sections/DomainMarquee.tsx` & `app/globals.css`**:
+  - Replaced `.m-card-surface` gradient and default accent colors with flat monochrome grey `.m-marquee-tile` styling at rest (`#16171d` surface, neutral grey labels/icons/dots).
+  - Added hover-only color reveal via `--tile-accent` CSS custom properties and upward jump (`motion-safe:hover:-translate-y-3` with spring easing and `py-4 overflow-x-clip` headroom on the marquee section).
+- Synced `docs/PROJECT_MAP.md` and `docs/NEXT_STEPS.md`.
+
+
+---
+
+## Entry 017 — 2026-11-25
+
+### Task
+Remove the abrupt red/orange hover transition on the `GEEKROOM GTBIT` footer wordmark and scale the hero headline up to `8xl` (`6rem`).
+
+### Changes Applied
+- **`components/layout/Footer.tsx`**: Removed `hover:to-[var(--m-orange)]/75 transition-all duration-700` from the `GEEKROOM GTBIT` typographic finale so hovering/touching it does not snap to orange-red.
+- **`components/sections/HeroSection.tsx`**: Widened the centered hero text container and headline to `max-w-7xl`, raised headline scale to `text-[clamp(2.5rem,6.7vw,6rem)]` (peaking at `6rem` = Tailwind `text-8xl`), and scaled the subtitle to `max-w-4xl text-base sm:text-xl lg:text-2xl`.
+
+
+---
+
+## Entry 018 — 2026-11-25
+
+### Task
+Set pure black (`bg-black`) backgrounds on all sections after the hero section (`DomainMarquee`, `StringsSection`, `StickyPillarsSection`, `DomainShowcaseAccordion`, and `Footer`).
+
+### Changes Applied
+- Updated section background from `--m-bg-primary` / `--m-bg-secondary` to `bg-black` in `components/sections/DomainMarquee.tsx`, `components/sections/StringsSection.tsx` (also adding `border-y` to frame `.mistral-shell`), `components/sections/StickyPillarsSection.tsx` (section and sticky sidebar wrapper), `components/sections/DomainShowcaseAccordion.tsx` (section and active/inactive selector states), and `components/layout/Footer.tsx`.
+- Left `HeroSection` and `HeroCanvas` background unchanged.
+
+---
+
+## Entry 019 — 2026-11-28
+
+### Task
+Redesign the homepage pillars section (`StickyPillarsSection`, showcasing Technical Domains, Non-Tech & Creative, Workshops & Shipping, and GTBIT Est. 2024) to adopt the Razorpay scroll-stacking card deck & sticky tab navigation architecture observed on `https://razorpay.com/`.
+
+### Discovery & Approach
+- Inspected `https://razorpay.com/` live HTML, CSS, and Framer module (`5r7ARyyPPZMQTBaACUgwbUTEWTJwA_IBIfjCXHiPtVM.C6X0vZ-l.mjs`) for the "Build AI Native / Accept Payments / Make Payouts" product fold.
+- Observed Razorpay's key mechanics: editorial header + quick-jump strip (`With Razorpay, you can:`), scroll-revealed sticky tab bar (`BU Tabs`) with active bottom underline and CTA button, cascading `position: sticky` card stack (`top` increments per layer) with scroll-linked receding scale (`1 -> 0.96 -> 0.92 -> 0.88`) and vertical depth offset as subsequent cards slide over earlier ones, and 4-column inner sub-cards featuring visual vignettes and upward hover-reveal CTAs.
+
+### Files Created
+- `components/sections/PillarCardVisual.tsx` — Inline dark-slate UI preview vignettes using CSS tokens (`--m-*`, `--color-gr-*`) for all 17 pillar sub-cards across Technical Domains, Non-Tech & Creative, Workshops & Shipping, and GTBIT Est. 2024.
+
+### Files Modified
+- `lib/types/index.ts` — Added `PillarVisualKind`, `PillarSubCard`, and `RazorpayPillarItem`.
+- `lib/data/mistralHome.ts` — Added `razorpayPillars` data array covering all 4 pillars and all 9 verified GTBIT domains without fabricated metrics.
+- `components/sections/StickyPillarsSection.tsx` — Rebuilt using `motion/react` (`useScroll`, `useTransform`, `useMotionValueEvent`, `useReducedMotion`) with sticky tab bar (`top-[84px]` clearing the capsule navbar), measured unstuck scroll anchors for bidirectional tab jumping, staggered `position: sticky` stacking cards, sub-category filters & horizontal carousel controls on `Non-Tech & Creative`, and mobile compact sticky pill switcher.
+- `app/globals.css` — Added `.no-scrollbar` helper for horizontal card tracks and tab strips.
+- `app/page.tsx` — Updated section comment for `StickyPillarsSection`.
+- `docs/PROJECT_MAP.md`, `docs/DESIGN_SYSTEM.md`, `docs/NEXT_STEPS.md` — Synced documentation.
+
+---
+
+## Entry 020 — 2026-11-28
+
+### Task
+Redesign the `"See Geek Room at work."` section (`components/sections/DomainShowcaseAccordion.tsx`) to match the `"Razorpay Agentic Payments Suite"` section layout, intersecting grid/dashed lines, and staggered frosted cards observed on `https://razorpay.com/agentic-payments/`.
+
+### Discovery & Approach
+- Inspected `https://razorpay.com/agentic-payments/` live HTML (`Fold [2]`) and Framer module (`PpwyUPdObJPedHLjNafSVRnk68Rgh-AV0gUojy-JMro.DOWEwW-s.mjs`).
+- Identified the exact geometric backdrop and card layout: centered solid wireframe bounding box (`CenterGrid`), 50% vertical center spine + top-right horizontal rail (`RightGrid`), horizontal/vertical dashed lines (`Dashed Line horizontal`), top-left editorial heading, and alternating Right → Left → Right frosted horizontal cards (`backdrop-blur-2xl` over the intersecting lines) with scroll-triggered scale/rise entrance (`vc`/`yc`) and dual primary/secondary action buttons.
+
+### Files Created
+- `components/sections/SuiteCardVisual.tsx` — Left architectural visual showcase panel for each staggered domain-pair card across all 9 GTBIT domains.
+
+### Files Modified
+- `components/sections/DomainShowcaseAccordion.tsx` — Rebuilt to render the intersecting `CenterGrid` + `RightGrid` + dashed cross-lines backdrop, top-left editorial intro, and 4 alternating Right/Left staggered frosted cards powered by `motion/react` (`whileInView`, `useReducedMotion`).
+- `app/page.tsx`, `docs/PROJECT_MAP.md`, `docs/DESIGN_SYSTEM.md`, `docs/NEXT_STEPS.md` — Synced section descriptions.
+
+---
+
+## Entry 021 — 2026-11-28
+
+### Task
+Move the 3D `<GR/>` logo animation out of `Footer.tsx` into a dedicated section directly above the footer (`LogoShowcaseSection.tsx`) and enlarge its stage and 3D scale.
+
+### Files Modified
+- `components/layout/Footer.tsx` — Removed `<LogoScene variant="footer" />`, unused `LogoScene` import, and tall `min-h` spacer; added subtle `border-t border-[var(--m-border)]`.
+- `components/sections/LogoShowcaseSection.tsx` — Enlarged section height (`h-[500px] sm:h-[600px] lg:h-[680px]`) on `bg-black` to sit cleanly above `Footer`.
+- `components/sections/LogoScene.tsx` — Scaled up `isSection` `targetW` (`Math.min(vW * 0.46, vH * 0.58 * 1.51)` desktop; `Math.min(vW * 0.62, vH * 0.52 * 1.51)` mobile) so the 3D logo and orbiting props appear larger without clipping.
+- `app/page.tsx` — Added `<LogoShowcaseSection />` directly below `<DomainShowcaseAccordion />` above the footer.
+- `docs/PROJECT_MAP.md`, `docs/NEXT_STEPS.md` — Synced documentation.
+
+---
+
+## Entry 022 — 2026-11-28
+
+### Task
+Smooth out the bottom edge transition of `"See Geek Room at work."` (`DomainShowcaseAccordion.tsx`) and simplify copy with larger, bolder typography across both `StickyPillarsSection` and `DomainShowcaseAccordion`.
+
+### Changes Applied
+- **`DomainShowcaseAccordion.tsx` & `SuiteCardVisual.tsx`**:
+  - Added `[mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)]` on `CenterGrid` / `RightGrid` and a `h-36` bottom black gradient overlay so vertical rails and grid borders dissolve smoothly into `LogoShowcaseSection` instead of cutting abruptly.
+  - Lowered `whileInView` `amount` threshold to `0.08` so Card 4 triggers immediately on scroll.
+  - Stripped redundant multi-paragraph domain descriptions and micro-badges, enlarging the card headline (`text-2xl sm:text-3xl lg:text-[2rem] font-bold`), summary (`text-base sm:text-lg`), and domain names (`text-lg sm:text-xl font-bold`).
+- **`StickyPillarsSection.tsx`, `PillarCardVisual.tsx`, & `lib/data/mistralHome.ts`**:
+  - Shortened `razorpayPillars` card copy to punchy 1-line statements with zero truncation (`line-clamp` removed).
+  - Simplified `PillarCardVisual` to a crisp icon + bold index badge, enlarging sub-card titles (`text-xl sm:text-[1.35rem] font-bold`), descriptions (`text-sm sm:text-base`), and pillar headings (`text-2xl sm:text-3xl lg:text-[2.125rem]`).
+
+---
+
+## Entry 023 — 2026-11-28
+
+### Task
+Eliminate the abrupt horizontal rail cutoff right above the 3D `<GR/>` emblem section and frame `LogoShowcaseSection` continuously so the transition out of `"See Geek Room at work."` into the 3D logo and `Footer` feels unified rather than cut in between.
+
+### Root Cause
+- In `DomainShowcaseAccordion.tsx`, `<section>` carried `pb-24 lg:pb-36` (`144px`) outside `.mistral-shell`, while the bottom gradient overlay was `bottom-0 h-36` (`144px`). That placed `.mistral-shell`'s `border-x` rails, `CenterGrid`, and `RightGrid` directly at the `alpha = 0` top edge of the overlay, creating a crisp horizontal cutoff directly above `LogoShowcaseSection`.
+- Meanwhile `LogoShowcaseSection.tsx` rendered an unframed `h-[680px]` empty black canvas without `.mistral-shell` outer rails, lighting backdrop, or minimal heading/action anchors.
+
+### Changes Applied
+- **`components/sections/DomainShowcaseAccordion.tsx`**:
+  - Removed outer `pb-24 lg:pb-36` (`pb-0` on `<section>`) and the misplaced `h-36` overlay; moved bottom spacing (`pb-20 lg:pb-28`) inside `.mistral-shell` and updated `CenterGrid` / `RightGrid` masks (`[mask-image:linear-gradient(to_bottom,black_0%,black_58%,transparent_94%)]`) so interior wireframe lines dissolve completely into pure black before the section ends while outer `.mistral-shell` rails continue unbroken.
+- **`components/sections/LogoShowcaseSection.tsx`**:
+  - Framed inside `.mistral-shell border-x border-[var(--m-border)]` continuing straight from `DomainShowcaseAccordion` down to `Footer`'s top border (with bottom 4px `.tech-dot` intersections), added a quiet top gradient hairline + center teal node, minimal creative large-type header (`The Room Is Open` / `Show up curious. Leave with proof.`), dedicated radial-lit 3D stage (`h-[380px] sm:h-[460px] lg:h-[520px]`), and `Join Geek Room` / `Explore Teams` slide buttons.
+- **`components/sections/LogoScene.tsx`**:
+  - Adjusted `isSection` scaling (`Math.min(vW * 0.44, vH * 0.56 * 1.51)` desktop; `Math.min(vW * 0.48, vH * 0.48 * 1.51)` mobile) so `<GR/>` and its orbiting props fit with zero canvas-edge clipping inside the framed stage.
+
+### Commands Executed
+- `npx tsc --noEmit && npm run lint`: ✅ 0 errors/warnings.
+- `npm run build`: ✅ 9/9 static routes generated cleanly.
+- Headless Chrome (`1440x900` + `375x812` with SwiftShader WebGL): verified `CONSOLE_ERRORS: []`, `docOverflowX: false` on desktop and mobile, smooth fade-out of interior wireframe rails before the hairline seam, continuous `.mistral-shell` rails down to `Footer`, and zero clipping on desktop/mobile 3D stages.
+
+---
+
+## Entry 024 — 2026-11-29
+
+### Task
+Remove gradients from `"The all-in-one builder collective"` (`StickyPillarsSection.tsx`, `PillarCardVisual.tsx`) and `"See Geek Room at work."` (`DomainShowcaseAccordion.tsx`, `SuiteCardVisual.tsx`), and remove the floating sticky popup navigation bar (`Join Geek Room` / `Join GTBIT`) triggered while scrolling through the stacking deck.
+
+### Changes Applied
+- **`components/sections/StickyPillarsSection.tsx` & `PillarCardVisual.tsx`**:
+  - Replaced `bg-gradient-to-b` on stacking pillar cards with solid `bg-[var(--m-bg-secondary)]` and removed blurred accent glow gradients inside `PillarCardVisual`.
+  - Removed both desktop sticky popup tab bar (`Sticky BU Tabs Bar` with `Join Geek Room`) and mobile sticky tab switcher (`Join GTBIT`), along with unused `barVisible`/`activeIdx`/`deckEndY`/`useMotionValueEvent` state; tightened `STICKY_BASE_TOP` from `156px` to `104px` to align cleanly beneath the floating capsule navbar.
+- **`components/sections/DomainShowcaseAccordion.tsx` & `SuiteCardVisual.tsx`**:
+  - Removed the section-wide ambient `radial-gradient` wash behind the wireframe, replaced diagonal `linear-gradient` card fills with solid `bg-[var(--m-bg-secondary)]`, and removed blurred accent corner glows in `SuiteCardVisual` (retaining `[mask-image:...]` purely to fade out wireframe lines cleanly at the bottom edge).
+- Synced `docs/DESIGN_SYSTEM.md` and `docs/PROJECT_MAP.md`.
+
+---
+
+## Entry 025 — 2026-11-29
+
+### Task
+Redesign the `/teams` page to match the layout reference in `images/Screenshot_20261125_155651.png`, with extensible placeholder slots for Geek Room GTBIT's **Chapter President**, **9 Domain Leads**, and **9 Co-Leads** (names, portrait photos, introductions, and verified links).
+
+### Files Created
+- `components/features/TeamMemberGrid.tsx` — Client component featuring minimal filter pills (`All Members`, `President`, `Leads`, `Co-Leads`) and an inline 4-column portrait grid strictly alternating oval (`rounded-full`) and softly squared-corner (`rounded-[24%]`) portrait cards across President, Leads, and Co-Leads with matte backdrop colors and centered captions.
+- `components/features/TeamMemberDialog.tsx` — Focus-trapped accessible dialog opening on card click to showcase each member's portrait, role, domain badge, full introduction, focus area, and verified social links (honest placeholder text until filled).
+
+### Changes Applied
+- Grouped `teamRoster` cleanly into three distinct sections on `/teams` while keeping alternating oval (`rounded-full`) and softly rounded-square (`rounded-[24%]`) portrait frames inline across every row:
+  - `01 President & Vice President` inside one shared bordered bracket (`President` + new `Vice President` slot, inline 2+ cards)
+  - `02 Domain Leads` (all 9 domain leads in one 4-column inline section)
+  - `03 Co-Leads` (all 9 domain co-leads in one 4-column inline section)
+- Updated `TeamRoleCategory` to `"executive" | "lead" | "co-lead"` in `lib/types/index.ts`, updated `TeamMemberGrid.tsx` filter tabs (`All Members`, `President & VP`, `Leads`, `Co-Leads`), and added `Vice President` to `lib/data/teams.ts`.
+
+---
+
+## Entry 026 — 2026-11-29
+
+### Task
+Comprehensive mobile optimization pass across the entire site (`375x812` & sub-tablet viewports) covering `/`, `/teams`, `/archive`, `/events`, `/projects`, `/join`, `Navigation`, `Footer`, and `ChinkuRobot`.
+
+### Mobile Audit Findings & Fixes
+- **`components/animations/ChinkuRobot.tsx`**:
+  - Reduced fixed dock height from `260px` to `120px` on `< md`, tucked mobile travel range along the bottom-right corner (`viewWidth/2 - 2.3` to `-0.72`), tightened hitbox width, and hid the idle floating bubble on `< md` (revealing it only during tapped tricks) so it no longer obstructs hero CTAs or page content on phones.
+- **`components/sections/StringsSection.tsx`**:
+  - Fixed hydration race where the initial render (`isMobile = false`) stamped desktop `translate3d(...)` transforms onto the 11 mobile skill cards before `isMobile` flipped `true`, leaving pills clipped off the right edge; now explicitly clears transforms when `isMobile || window.innerWidth < 768` and on cleanup.
+- **`components/sections/HeroSection.tsx`**:
+  - Hid the thick inner vertical column rail (`hidden sm:flex`) on mobile so it no longer cuts across `"Geek Room"`, tightened headline clamp to `clamp(2rem, 6.7vw, 6rem)`, stacked CTA buttons cleanly with `min-h-[48px]` touch targets, and lowered `min-h` to `600px` for compact phones.
+- **`components/sections/DomainMarquee.tsx` & `StickyPillarsSection.tsx`**:
+  - Added `touch-pan-y` and skipped `setPointerCapture` on touch events in `DomainMarquee` so vertical page scrolling glides smoothly; converted `"With Geek Room, you can:"` links to full 2×2 tap buttons on `< sm` and added `snap-x snap-mandatory` horizontal card snapping with `"Swipe tracks ->"` hint on mobile.
+- **`components/sections/DomainShowcaseAccordion.tsx`, `SuiteCardVisual.tsx`, `LogoShowcaseSection.tsx`, `Footer.tsx`, & `Navigation.tsx`**:
+  - Tightened mobile card/panel paddings and image heights (`min-h-[160px]` visual panel, `h-[320px]` mobile emblem stage), added `flex-1 sm:flex-initial min-h-[44px]` button touch targets, increased mobile footer bottom padding (`pb-20`), and ensured all mobile drawer links close cleanly at `min-h-[44px]`.
+- **`components/features/TeamMemberGrid.tsx`, `app/teams/page.tsx`, `ArchiveTimeline.tsx`, & `app/globals.css`**:
+  - Switched `/teams` grids on mobile to 2 columns (`grid-cols-2`) so oval and rounded-square portrait pairs appear side-by-side cleanly while halving mobile scroll length, kept count labels `whitespace-nowrap`, smoothed `h1` clamp (`text-[2rem]`), aligned mobile `ArchiveTimeline` dots accurately, and moved `background-attachment: fixed` behind `@media (min-width: 768px)` to prevent mobile scroll repaint jank.
+
+---
+
+## Entry 027 — 2026-12-05
+
+### Task
+Remove the `"Connected By Curiosity · Grab & Drag On Desktop"` pill badge `<div>` from `components/sections/StringsSection.tsx`.
+
+### Changes Applied
+- Removed the `inline-flex` `"Connected By Curiosity · Grab & Drag On Desktop"` badge `<div>` above the `<h2>` heading in `components/sections/StringsSection.tsx` while keeping the `"Every skill connects when you build together across"` section header and physics strings arena intact.

@@ -288,3 +288,56 @@ Test at: 375px, 428px, 768px, 1024px, 1440px.
 - ❌ Raw hex values in component files
 - ❌ Inconsistent spacing between sections
 - ❌ Light text on light background or dark text on dark background
+
+
+---
+
+## 13. Floating Capsule Navbar Pattern (Added 2026-11-24)
+
+- **Shape & Container:** Floating capsule / pill (`rounded-full`, `max-w-6xl`, centered at `fixed top-3 sm:top-5 md:top-6 inset-x-0`).
+- **Glassmorphism:** Frosted translucent glass (`backdrop-blur-xl md:backdrop-blur-2xl`, `bg-[#0e1017]/65`, `border border-white/12`, inner specular highlight `shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)]`).
+- **Symmetrical 3-Zone Architecture:**
+  - Left: Clean text routes (`Teams`, `Events`, `Projects`).
+  - Center: Wordmark (`< GEEK ROOM / >`) with wide tracking and signature bracket motifs.
+  - Right: Secondary links (`Archive`, `Discord`) + high-contrast solid white pill CTA button (`GET STARTED`).
+- **CTA Button:** Solid white pill (`bg-white text-black font-bold uppercase tracking-wider text-xs rounded-full px-5 py-2 hover:bg-neutral-100`).
+- **Mobile Responsive Drawer:** Collapses to `< GEEK ROOM / >` + compact white pill CTA + hamburger button; reveals frosted floating dropdown panel.
+
+---
+
+## 14. Mistral.ai Architectural Layout & Animation System (Added 2026-11-25)
+
+All homepage sections below the floating navbar follow the live architectural system observed on `https://mistral.ai/` in dark mode:
+
+### Architectural Surface & Hairline Tokens (`app/globals.css`)
+
+| Token | Value | Usage |
+|---|---|---|
+| `--m-bg-primary` | `#0b0d14` | Rich midnight obsidian-navy primary canvas |
+| `--m-bg-secondary` | `#121622` | Elevated indigo-slate band |
+| `--m-bg-tertiary` | `#191f30` | Lifted card & control well |
+| `--m-border` | `#262e45` | Continuous `1px` architectural rail & matrix borders |
+| `--m-border-strong` | `#3b476b` | Hover borders & SVG string connectors |
+| `--m-text-primary` | `#ffffff` | Architectural editorial headings & card titles |
+| `--m-text-secondary` | `#e2e8f0` | Sub-labels & secondary copy |
+| `--m-text-muted` | `#b4bdd1` | High-contrast readable body copy & mono tags |
+| `--m-teal-bright` | `#33d6e0` | Split-complementary bright cyan matching `<GR/>` brackets |
+| `--m-yellow` | `#ffb703` | Geometric amber-gold accent |
+| `--m-tangerine` | `#fb8500` | Geometric sunset tangerine accent |
+| `--m-orange` | `#f4511e` | Coral-orange complementary focal color |
+| `--m-red` | `#e63946` | Warm crimson accent |
+| `--m-dot-color` | `#e2e8f0` | `4px` square intersection corner markers |
+
+### Architectural & Animation Patterns
+- **Container Frame (`.mistral-shell`):** `max-width: 1440px`, centered, framed vertically by `border-x border-[var(--m-border)]`.
+- **Corner Markers (`.tech-dot-tl`, `.tech-dot-tr`, `.tech-dot-bl`, `.tech-dot-br`):** Crisp `4×4px` square dots anchored on structural intersections.
+- **Stepped Pixel Icons (`components/ui/MistralUI.tsx`):** Geometric stepped pixel grid SVGs for navigation arrows, chevrons, checkmarks, and all 9 domain icons.
+- **Slide-Arrow Button (`MistralSlideButton`):** Leading pixel arrow slides in from the left (`-36px → 0`) while button label shifts `+24px` right and trailing arrow exits (`+36px`).
+- **Animated Systems (all gated with `prefers-reduced-motion`):**
+  - Hero architectural rails, wireframe quarter-circle arc, corner sunset/teal geometric blocks with idle un-rotate morphing, and mouse-tracked magnetic claw (`HeroSection.tsx`).
+  - Infinite contiguous square tile marquee with hover-pause damping and drag inertia (`DomainMarquee.tsx`).
+  - Interactive 2D spring + box-repulsion physics string graph tethered to rail anchor dots (`StringsSection.tsx`).
+  - `m-flow-grid` SVG stroke draw + offset-path glowing dots (`app/globals.css`).
+  - Razorpay-style scroll-stacking card deck (`StickyPillarsSection.tsx` + `PillarCardVisual.tsx`) using Motion `useScroll`/`useTransform`, staggered `position: sticky` tops (`104px + i * 24px`), solid dark-slate card surfaces (`--m-bg-secondary`), and `.no-scrollbar` horizontal tracks.
+  - Razorpay Agentic Suite-style wireframe grid + dashed line backdrop & alternating Right/Left solid dark-slate cards (`DomainShowcaseAccordion.tsx` + `SuiteCardVisual.tsx`).
+  - Full-width `.sunset-stripe` closer bar anchoring into 3-column border-divided `Footer.tsx`.

@@ -81,6 +81,7 @@ html {
   /* Smooth scrolling respecting user preference */
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -90,19 +91,24 @@ html {
 }
 
 body {
-  background-color: var(--color-gr-black);
+  background-color: var(--m-bg-primary);
   color: var(--color-gr-offwhite);
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.6;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* Subtle grid texture — non-intrusive, elegant dark-tech aesthetic */
+  /* Subtle architectural texture — paired with crisp Mistral grid rails */
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
   background-size: 48px 48px;
-  background-attachment: fixed;
+}
+@media (min-width: 768px) {
+  body {
+    background-attachment: fixed;
+  }
 }
 
 /* ============================================================
@@ -154,6 +160,22 @@ body {
   --line-strong: rgba(255, 255, 255, 0.28);
   --orange: #ff5a1f;
   --teal: #19b3bf;
+
+  /* --- Color palette — unified split-complementary midnight slate + teal + coral-sunset --- */
+  --m-bg-primary:   #0b0d14; /* rich midnight obsidian-navy canvas */
+  --m-bg-secondary: #121622; /* elevated indigo-slate band */
+  --m-bg-tertiary:  #191f30; /* lifted card & control well */
+  --m-border:       #262e45; /* clearly legible 1px architectural hairline */
+  --m-border-strong:#3b476b; /* highlighted border & connector strings */
+  --m-text-primary: #ffffff; /* pure crisp high-contrast headings */
+  --m-text-secondary:#e2e8f0;/* secondary UI labels */
+  --m-text-muted:   #b4bdd1; /* WCAG AA/AAA body copy on dark slate */
+  --m-teal-bright:  #33d6e0; /* glowing cyan accent matching logo brackets */
+  --m-yellow:       #ffb703; /* warm amber-gold block accent */
+  --m-tangerine:    #fb8500; /* vibrant sunset tangerine */
+  --m-orange:       #f4511e; /* coral-orange complementary focal color */
+  --m-red:          #e63946; /* warm crimson accent */
+  --m-dot-color:    #e2e8f0;
 }
 
 .shell {
@@ -260,21 +282,275 @@ body {
 }
 
 @keyframes marquee {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
 }
 
 @keyframes marquee-reverse {
-  0% {
-    transform: translateX(-50%);
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0%); }
+}
+
+/* ============================================================
+   MISTRAL.AI ARCHITECTURAL & ANIMATION UTILITIES
+   Authentic Mistral keyframes, typographic scale, hairline rails,
+   4px tech intersection dots, markitecture bounce, & flow paths.
+   ============================================================ */
+
+/* Editorial Mistral typographic hierarchy — high-contrast weights */
+.text-m-display {
+  font-size: clamp(2.5rem, 0.5rem + 5.2vw, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+.text-m-h2 {
+  font-size: clamp(1.85rem, 0.7rem + 3.2vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.text-m-h3 {
+  font-size: clamp(1.5rem, 0.7rem + 2.2vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+.text-m-h4 {
+  font-size: clamp(1.25rem, 0.9rem + 1.1vw, 2rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+.text-m-h5 {
+  font-size: 1.375rem;
+  line-height: 1.35;
+  letter-spacing: -0.008em;
+  font-weight: 600;
+}
+
+/* Catchy dark slate architectural card depth with specular top edge */
+.m-card-surface {
+  background: linear-gradient(180deg, rgba(25, 31, 48, 0.78) 0%, rgba(14, 17, 28, 0.96) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.m-card-surface:hover {
+  background: linear-gradient(180deg, rgba(31, 39, 60, 0.9) 0%, rgba(18, 22, 36, 0.98) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Monochrome-to-color hover tile for DomainMarquee */
+.m-marquee-tile {
+  background: #16171d;
+}
+.m-marquee-tile:hover {
+  background: linear-gradient(180deg, rgba(28, 34, 52, 0.92) 0%, rgba(16, 19, 30, 0.98) 100%);
+  border-color: color-mix(in srgb, var(--tile-accent, #33d6e0) 45%, #2e3140);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 28px -10px color-mix(in srgb, var(--tile-accent, #33d6e0) 28%, transparent);
+}
+.m-marquee-tile-cat {
+  color: #737784;
+  transition: color 250ms ease;
+}
+.m-marquee-tile:hover .m-marquee-tile-cat {
+  color: var(--tile-accent, #33d6e0);
+}
+.m-marquee-tile-icon {
+  color: #848896;
+  border-color: #2c2f3b;
+  background-color: #1c1e26;
+  box-shadow: none;
+  transition: transform 300ms var(--ease-bounce), color 250ms ease, border-color 250ms ease, box-shadow 250ms ease, background-color 250ms ease;
+}
+.m-marquee-tile:hover .m-marquee-tile-icon {
+  color: var(--tile-accent, #33d6e0);
+  border-color: color-mix(in srgb, var(--tile-accent, #33d6e0) 50%, transparent);
+  background-color: var(--m-bg-tertiary);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--tile-accent, #33d6e0) 22%, transparent);
+}
+.m-marquee-tile-dot {
+  background-color: #525663;
+  transition: background-color 250ms ease;
+}
+.m-marquee-tile:hover .m-marquee-tile-dot {
+  background-color: var(--tile-accent, #33d6e0);
+}
+
+/* Shared architectural container width mirroring mistral.ai max-w-432 (1728px) */
+.mistral-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+/* 4px corner square intersection dots from mistral.ai (.tech-dot) */
+.tech-dot {
+  position: relative;
+}
+.tech-dot-tl::before,
+.tech-dot-tr::after,
+.tech-dot-bl::before,
+.tech-dot-br::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background-color: var(--m-dot-color);
+  z-index: 20;
+  pointer-events: none;
+}
+.tech-dot-tl::before { top: -2px; left: -2px; }
+.tech-dot-tr::after  { top: -2px; right: -2px; }
+.tech-dot-bl::before { bottom: -2px; left: -2px; }
+.tech-dot-br::after  { bottom: -2px; right: -2px; }
+
+/* Mistral keyframes extracted from live design system */
+@keyframes m-pop-in {
+  0%   { opacity: 0; transform: scale(0.5) translateX(-6px); }
+  100% { opacity: 1; transform: scale(1) translateX(0); }
+}
+
+@keyframes m-scale-in {
+  0%   { opacity: 0; transform: scale(0) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes m-hero-reveal {
+  0%   { opacity: 0; transform: translateY(110%); clip-path: inset(100% 0 0 0); }
+  100% { opacity: 1; transform: translateY(0%);   clip-path: inset(0% 0 0 0); }
+}
+
+@keyframes markitecture-fall {
+  0%   { opacity: 0; transform: translateY(-220px); }
+  50%  { opacity: 1; transform: translateY(0) scaleY(1); }
+  65%  { opacity: 1; transform: translateY(0) scaleY(0.95); }
+  80%  { opacity: 1; transform: translateY(0) scaleY(1.02); }
+  100% { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+
+@keyframes markitecture-fall-rotated {
+  0%   { opacity: 0; transform: scale(0) rotate(45deg); }
+  100% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+
+@keyframes bento-fall {
+  0%   { opacity: 0; transform: translateY(-140px); }
+  50%  { opacity: 1; transform: translateY(0) scaleY(1); }
+  65%  { opacity: 1; transform: translateY(0) scaleY(0.96); }
+  80%  { opacity: 1; transform: translateY(0) scaleY(1.02); }
+  100% { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+
+@keyframes m-flow-dot {
+  0%   { offset-distance: 0%; opacity: 0; }
+  10%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+@keyframes m-wave-a {
+  0%   { transform: scaleY(0.25); }
+  50%  { transform: scaleY(0.85); }
+  100% { transform: scaleY(1); }
+}
+@keyframes m-wave-b {
+  0%   { transform: scaleY(0.35); }
+  50%  { transform: scaleY(1); }
+  100% { transform: scaleY(0.45); }
+}
+@keyframes m-wave-c {
+  0%   { transform: scaleY(0.2); }
+  50%  { transform: scaleY(0.6); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes m-square-idle-pulse {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+.animate-m-pop-in {
+  animation: m-pop-in 0.35s var(--ease-smooth) forwards;
+}
+
+.animate-m-hero-line {
+  animation: m-hero-reveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.markitecture-container.in-view .markitecture-block {
+  animation: markitecture-fall 0.6s ease-out both;
+  animation-delay: calc((10 - var(--i, 0)) * 55ms);
+}
+
+.markitecture-container.in-view .markitecture-block-rotated {
+  animation: markitecture-fall-rotated 0.5s ease-out both;
+  animation-delay: calc((10 - var(--i, 0)) * 55ms);
+}
+
+.bento-container.in-view .bento-card {
+  animation: bento-fall 0.55s ease-out both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+.m-flow-line {
+  stroke-dasharray: var(--flow-length, 240);
+  stroke-dashoffset: var(--flow-length, 240);
+  transition: stroke-dashoffset 0.75s cubic-bezier(0.6, 0, 0.4, 1);
+}
+.m-flow-grid[data-drawn="true"] .m-flow-line {
+  stroke-dashoffset: 0;
+}
+
+.m-flow-dot {
+  opacity: 0;
+  offset-rotate: 0deg;
+  offset-anchor: center;
+}
+.m-flow-grid[data-drawn="true"] .m-flow-dot {
+  animation: m-flow-dot 2.2s linear 0.55s infinite;
+}
+.m-flow-grid[data-drawn="true"] .m-flow-dot-delayed {
+  animation-delay: 1.45s;
+}
+
+.animate-m-wave-a { transform-origin: center; animation: m-wave-a 1.2s ease-in-out infinite alternate; }
+.animate-m-wave-b { transform-origin: center; animation: m-wave-b 0.9s ease-in-out infinite alternate; }
+.animate-m-wave-c { transform-origin: center; animation: m-wave-c 1.4s ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-m-pop-in,
+  .animate-m-hero-line,
+  .markitecture-container.in-view .markitecture-block,
+  .markitecture-container.in-view .markitecture-block-rotated,
+  .bento-container.in-view .bento-card,
+  .m-flow-grid[data-drawn="true"] .m-flow-dot,
+  .animate-m-wave-a,
+  .animate-m-wave-b,
+  .animate-m-wave-c {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
   }
-  100% {
-    transform: translateX(0%);
+  .m-flow-line {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
   }
+}
+
+/* Signature Mistral full-width sunset stripe */
+.sunset-stripe {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--m-yellow) 0%,
+    var(--m-tangerine) 30%,
+    var(--m-orange) 60%,
+    var(--m-red) 82%,
+    var(--color-gr-accent) 100%
+  );
 }
 
 .container-gr {
@@ -337,4 +613,12 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-gr-muted);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

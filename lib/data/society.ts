@@ -22,10 +22,10 @@ export const societyStory: SocietyStory = {
 
   milestones: [
     {
-      period: "[Founding Year]", // PLACEHOLDER — confirm actual founding year with society
-      title: "Founded by students, for students",
+      period: "2024",
+      title: "Founded at GTBIT by students, for students",
       description:
-        "A small group of technically curious students wanted a community that took building seriously — so they started one. [Details to be confirmed with the society.]",
+        "Geek Room launched at Guru Tegh Bahadur Institute of Technology (GTBIT), New Delhi in 2024 — built to bring technically curious builders into one collaborative community.",
     },
     {
       period: "[Year — confirm]", // PLACEHOLDER — confirm with society

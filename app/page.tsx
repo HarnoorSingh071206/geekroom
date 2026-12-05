@@ -1,65 +1,40 @@
 /**
  * Geek Room — Official Homepage (/)
- * Modeled directly on the live Geek Room digital experience (geekroom.co.in).
  *
- * Sections:
- * - 00 Hero Section: 3D Geek Room logo + headline + dual-row partner marquee ticker
- * - 01 Events on the track: Horizontal pinned scroll track with flagship edition cards
- * - 02 Work with us, get seen: Bento grid offerings & community stats
- * - 03 Numbers that compound: Measured growth metrics with logarithmic progress bars
- * - 04 Learn. Connect. Grow.: Origin story from MSIT to global builder community
- * - 05 Voices on stage: Mentors, founders, and speakers showcase
- * - 06 Partners who back the build: Supporting global brands and AI labs
- * - 07 Loved by builders: Testimonials from partners & hackers
- * - 08 Questions, answered: Interactive FAQ accordion
+ * Exact architectural layout & animation rhythm mirroring https://mistral.ai/:
+ * - 00 HeroSection             : Centered hero typography + HeroCanvas particle/web backdrop + Mistral architectural rail/square animations
+ * - 01 DomainMarquee           : Seamless infinite bordered square tile carousel with drag + hover deceleration
+ * - 02 StringsSection          : Interactive desktop physics node graph tethered with live SVG strings
+ * - 03 StickyPillarsSection    : Razorpay-style sticky tab bar + scroll-linked stacking pillar & domain cards
+ * - 04 DomainShowcaseAccordion : Razorpay Agentic Suite-style wireframe grid, dashed cross-lines, & staggered zig-zag cards covering all 9 GTBIT domains
+ * - 05 LogoShowcaseSection     : Open 3D blinking <GR/> logo showcase right above the footer
+ *
+ * ChinkuRobot renders globally from app/layout.tsx.
  */
 
 import type { Metadata } from "next";
 import HeroSection from "@/components/sections/HeroSection";
-import EventsTrackSection from "@/components/sections/EventsTrackSection";
-import WorkWithUsSection from "@/components/sections/WorkWithUsSection";
-import NumbersSection from "@/components/sections/NumbersSection";
-import LearnConnectGrowSection from "@/components/sections/LearnConnectGrowSection";
-import VoicesSection from "@/components/sections/VoicesSection";
-import PartnersSection from "@/components/sections/PartnersSection";
-import LovedByBuildersSection from "@/components/sections/LovedByBuildersSection";
-import FaqSection from "@/components/sections/FaqSection";
+import DomainMarquee from "@/components/sections/DomainMarquee";
+import StringsSection from "@/components/sections/StringsSection";
+import StickyPillarsSection from "@/components/sections/StickyPillarsSection";
+import DomainShowcaseAccordion from "@/components/sections/DomainShowcaseAccordion";
+import LogoShowcaseSection from "@/components/sections/LogoShowcaseSection";
 
 export const metadata: Metadata = {
-  title: "Geek Room — Meet the smarter community",
+  title: "Geek Room — GTBIT Tech Society",
   description:
-    "Geek Room is a global community of 150K+ builders, where developers, founders and 80+ partner companies hack, meet and build in public, online and in person.",
+    "Geek Room is GTBIT's student-led technology society established in 2024. Explore Web Dev, AI/ML, DSA, Cybersecurity, Design, Social Media, Events, Content, and Outreach.",
 };
 
 export default function HomePage() {
   return (
-    <div className="relative flex flex-col">
-      {/* 00 Hero: 3D Logo Scene, Animated Particles & Live Marquee */}
+    <>
       <HeroSection />
-
-      {/* 01 Events on the track (Pinned Horizontal Scroll Track) */}
-      <EventsTrackSection />
-
-      {/* 02 Work with us, get seen (Bento Grid) */}
-      <WorkWithUsSection />
-
-      {/* 03 Numbers that compound (Animated Logarithmic Metrics) */}
-      <NumbersSection />
-
-      {/* 04 Learn. Connect. Grow. (Sticky Rail + Origin Story) */}
-      <LearnConnectGrowSection />
-
-      {/* 05 Voices on stage (Speaker & Mentor Showcase) */}
-      <VoicesSection />
-
-      {/* 06 Partners who back the build (Partner Logo Grid) */}
-      <PartnersSection />
-
-      {/* 07 Loved by builders (Testimonial Quote Cards) */}
-      <LovedByBuildersSection />
-
-      {/* 08 Questions, answered (Interactive FAQ Accordion) */}
-      <FaqSection />
-    </div>
+      <DomainMarquee />
+      <StringsSection />
+      <StickyPillarsSection />
+      <DomainShowcaseAccordion />
+      <LogoShowcaseSection />
+    </>
   );
 }

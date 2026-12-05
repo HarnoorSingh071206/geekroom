@@ -428,24 +428,13 @@ function updateVisorCanvas(canvas: HTMLCanvasElement, expr: TrickType) {
 // A blend of funny hacker humor, motivational builder energy, and society perks.
 // ============================================================================
 const ROBOT_QUOTES: string[] = [
-  "Why debug alone? Join Geek Room! 🚀",
-  "150K+ builders can't be wrong. Join us! 👥",
-  "Stop dreaming, start shipping. Let's build! ⚡",
-  "Your next co-founder is right here 👀",
-  "Even my bugs have bugs... still building! 🐛",
-  "Code isn't coffee, but fuels our nights ☕",
-  "Win hackathons. Meet founders. Belong. 🏆",
-  "Eat. Code. SIUUU. Repeat. ⚽",
-  "80+ partner companies want to hire you 💼",
-  "Real builders build in public. Hop in! 🔥",
-  "Sleep is temporary, hackathon glory forever 🍕",
-  "Zero gatekeeping, 100% building 🤝",
-  "Don't just watch tech happen. Build it! 💡",
-  "Great engineers aren't born, they're compiled 🛠️",
-  "Your wildest projects start with one commit ✨",
-  "404: Excuses not found in Geek Room 🎯",
-  "Turn campus coding into 10x engineering 🚀",
-  "It worked on my localhost, trust me bro 💻",
+  "Click me for a trick",
+  "GTBIT · Est. 2024",
+  "Web · AI/ML · DSA · Cybersec",
+  "Design · Content · Events · Outreach",
+  "Built by GTBIT students",
+  "Scroll to see me dribble",
+  "Curious minds welcome",
 ];
 
 // ============================================================================
@@ -489,19 +478,19 @@ export default function ChinkuRobot() {
 
     switch (trick) {
       case "suii":
-        setSpeechText("SIUUUUUUUU! 💥 #7");
+        setSpeechText("SIUUU #7");
         break;
       case "somersault":
-        setSpeechText("Whoa! Somersault! 🤸");
+        setSpeechText("360 flip");
         break;
       case "jump":
-        setSpeechText("Super Jump! 🚀");
+        setSpeechText("Jump");
         break;
       case "fall":
-        setSpeechText("Oof! 😵 Back on my feet! ✨");
+        setSpeechText("Back up");
         break;
       case "say_hi":
-        setSpeechText("Hi there, builder! 👋");
+        setSpeechText("Hey there");
         break;
       default:
         setSpeechText(ROBOT_QUOTES[quoteIndexRef.current]);
@@ -892,7 +881,7 @@ export default function ChinkuRobot() {
 
     const computeBounds = () => {
       const w = window.innerWidth;
-      const h = canvas.clientHeight || 260;
+      const h = canvas.clientHeight || (w < 768 ? 120 : 260);
       if (w === 0 || h === 0) return;
       renderer.setSize(w, h, false);
 
@@ -904,9 +893,14 @@ export default function ChinkuRobot() {
       camera.bottom = -VIEW_HEIGHT / 2;
       camera.updateProjectionMatrix();
 
-      // Ensure the mascot stays safely visible on screen with comfortable margin
-      minX = -viewWidth / 2 + 1.25;
-      maxX = viewWidth / 2 - 1.25;
+      // Desktop spans wide across bottom; compact mobile stays tucked on bottom-right so content stays readable
+      if (w < 768) {
+        minX = Math.max(-viewWidth / 2 + 0.85, viewWidth / 2 - 2.3);
+        maxX = viewWidth / 2 - 0.72;
+      } else {
+        minX = -viewWidth / 2 + 1.25;
+        maxX = viewWidth / 2 - 1.25;
+      }
     };
 
     window.addEventListener("resize", computeBounds);
@@ -972,14 +966,17 @@ export default function ChinkuRobot() {
       shadowMesh.position.x = currentX;
 
       // Sync 2D Hitbox and Speech Bubble DOM elements with 3D Robot Position
-      tempProj.set(currentX, GROUND_Y + 1.6 * ROBOT_SCALE, 0);
+      const isMob = window.innerWidth < 768;
+      tempProj.set(currentX, GROUND_Y + (isMob ? 1.1 : 1.6) * ROBOT_SCALE, 0);
       tempProj.project(camera);
       const screenX = ((tempProj.x + 1) / 2) * window.innerWidth;
       if (hitboxRef.current) {
-        hitboxRef.current.style.transform = `translate3d(${screenX - 52}px, 0, 0)`;
+        hitboxRef.current.style.transform = `translate3d(${screenX - (isMob ? 30 : 52)}px, 0, 0)`;
       }
       if (bubbleRef.current) {
-        bubbleRef.current.style.transform = `translate3d(${screenX}px, 0, 0) translateX(-50%)`;
+        const bw = bubbleRef.current.offsetWidth || 180;
+        const clampedX = Math.max(12, Math.min(window.innerWidth - bw - 12, screenX - bw / 2));
+        bubbleRef.current.style.transform = `translate3d(${clampedX.toFixed(1)}px, 0, 0)`;
       }
 
       // -----------------------------------------------------------
@@ -1176,7 +1173,7 @@ export default function ChinkuRobot() {
         if (u >= 1) {
           activeTrickRef.current = "idle";
           curFacingYaw = 0;
-          setSpeechText("SIUUU! GEEKROOM #7 🔥");
+          setSpeechText("GEEKROOM #7");
           setTimeout(() => {
             if (activeTrickRef.current === "idle") {
               setSpeechText(ROBOT_QUOTES[quoteIndexRef.current]);
@@ -1214,7 +1211,7 @@ export default function ChinkuRobot() {
           activeTrickRef.current = "idle";
           robotRoot.rotation.set(0, 0, 0);
           robotRoot.position.y = GROUND_Y;
-          setSpeechText("Nailed the landing! ⚽");
+          setSpeechText("Clean landing");
           setTimeout(() => {
             if (activeTrickRef.current === "idle") {
               setSpeechText(ROBOT_QUOTES[quoteIndexRef.current]);
@@ -1259,7 +1256,7 @@ export default function ChinkuRobot() {
         if (u >= 1) {
           activeTrickRef.current = "idle";
           robotRoot.position.y = GROUND_Y;
-          setSpeechText("That was high! 🚀");
+          setSpeechText("Clean jump");
           setTimeout(() => {
             if (activeTrickRef.current === "idle") {
               setSpeechText(ROBOT_QUOTES[quoteIndexRef.current]);
@@ -1304,7 +1301,7 @@ export default function ChinkuRobot() {
           activeTrickRef.current = "idle";
           robotRoot.rotation.set(0, 0, 0);
           robotRoot.position.y = GROUND_Y;
-          setSpeechText("I'm totally okay! ✨");
+          setSpeechText("Back on track");
           setTimeout(() => {
             if (activeTrickRef.current === "idle") {
               setSpeechText(ROBOT_QUOTES[quoteIndexRef.current]);
@@ -1336,7 +1333,7 @@ export default function ChinkuRobot() {
           armLGroup.rotation.set(0, 0, 0);
           headGroup.rotation.set(0, 0, 0);
           activeTrickRef.current = "idle";
-          setSpeechText("Let's build together! 🚀");
+          setSpeechText("Let's build");
           setTimeout(() => {
             if (activeTrickRef.current === "idle") {
               setSpeechText(ROBOT_QUOTES[quoteIndexRef.current]);
@@ -1369,26 +1366,26 @@ export default function ChinkuRobot() {
     };
   }, []);
 
+  const showMobileTrickBubble = !ROBOT_QUOTES.includes(speechText);
+
   return (
     <aside
       aria-label="Geek Room interactive mascot Striker GR-7"
-      className="fixed inset-x-0 bottom-0 z-40 h-[260px] pointer-events-none select-none overflow-visible"
+      className="fixed inset-x-0 bottom-0 z-40 h-[120px] md:h-[260px] pointer-events-none select-none overflow-visible"
     >
       {/* 3D Canvas across the screen bottom (Orthographic, transparent, zero distortion) */}
       <canvas ref={canvasRef} className="absolute inset-0 size-full pointer-events-none" />
 
-      {/* Floating Speech Commentary Bubble (Tracks directly above the mascot) */}
+      {/* Architectural Caption Tag (Desktop persistent; mobile shown only during active tricks so content remains legible) */}
       <div
         ref={bubbleRef}
         onClick={handleNextTrick}
-        className="absolute bottom-52 pointer-events-auto cursor-pointer transition-transform duration-75 z-20"
+        className={`absolute left-0 bottom-28 md:bottom-52 pointer-events-auto cursor-pointer z-20 ${
+          showMobileTrickBubble ? "block" : "hidden md:block"
+        }`}
       >
-        <div className="flex items-center gap-2 rounded-full border border-white/20 bg-[#181a27]/95 px-3.5 py-1.5 shadow-2xl backdrop-blur-md hover:border-[var(--orange)]/60 transition-colors max-w-[calc(100vw-32px)]">
-          <span className="size-2 rounded-full bg-[var(--orange)] animate-pulse shrink-0" />
-          <span className="font-mono text-[10px] font-bold text-[var(--teal)] shrink-0">
-            GR-7:
-          </span>
-          <span className="text-xs font-black text-white whitespace-nowrap overflow-hidden text-ellipsis transition-opacity duration-300">
+        <div className="flex items-center gap-2 rounded-md border border-[var(--m-border-strong)] border-l-2 border-l-[var(--m-teal-bright)] bg-[var(--m-bg-secondary)]/95 px-2.5 md:px-3 py-1 md:py-1.5 shadow-lg backdrop-blur-md hover:border-[var(--m-teal-bright)] transition-colors max-w-[calc(100vw-24px)]">
+          <span className="font-mono text-[10px] md:text-[11px] font-medium text-[var(--m-text-primary)] whitespace-nowrap overflow-hidden text-ellipsis">
             {speechText}
           </span>
         </div>
@@ -1408,7 +1405,7 @@ export default function ChinkuRobot() {
         role="button"
         aria-label="Geek Room mascot Striker GR-7. Click directly on robot to perform tricks."
         title="Click me to perform tricks! ⚽"
-        className="absolute bottom-0 w-28 h-48 pointer-events-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)] rounded-3xl z-10"
+        className="absolute bottom-0 w-16 h-28 md:w-28 md:h-48 pointer-events-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)] rounded-3xl z-10"
       />
     </aside>
   );

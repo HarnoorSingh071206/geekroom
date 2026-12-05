@@ -153,7 +153,7 @@ export default function ArchiveTimeline({
       {/* Era entries */}
       <ol
         ref={listRef}
-        className="relative space-y-[14vh] border-l border-[var(--color-gr-border)] pl-10 md:pl-14"
+        className="relative space-y-12 lg:space-y-[14vh] border-l border-[var(--color-gr-border)] pl-7 sm:pl-10 md:pl-14"
       >
         {milestones.map((milestone, index) => (
           <li
@@ -164,7 +164,7 @@ export default function ArchiveTimeline({
             {/* Timeline node */}
             <span
               aria-hidden="true"
-              className="absolute -left-[2.35rem] top-2 h-3 w-3 rounded-full border-2 border-[var(--color-gr-accent)] bg-[var(--color-gr-black)] md:-left-[2.85rem]"
+              className="absolute -left-[2.15rem] sm:-left-[2.9rem] top-2 h-3 w-3 rounded-full border-2 border-[var(--color-gr-accent)] bg-[var(--color-gr-black)] md:-left-[3.9rem]"
             />
             <div data-archive-content className="max-w-xl">
               <p className="mb-3 inline-block rounded-full border border-[var(--color-gr-accent)]/25 bg-[var(--color-gr-accent)]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--color-gr-accent)]">

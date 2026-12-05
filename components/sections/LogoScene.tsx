@@ -56,6 +56,78 @@ function circleShape(radius: number): THREE.Shape {
   return shape;
 }
 
+/**
+ * Organic eye blink calculation:
+ * - Triggers an expressive double-blink automatically every 10 seconds.
+ *   First auto-blink occurs at t = 2.0s, then repeats every 10.0s (t = 12.0s, 22.0s, 32.0s, etc.).
+ * - Hovering does NOT trigger a blink (hover only drives interactive 3D pointer tilt).
+ * - Clicking directly on the logo/hero triggers an on-demand double-blink via manualTriggerTime.
+ */
+function getEyeBlinkScale(
+  t: number,
+  manualTriggerTime = -999
+): { scaleY: number; scaleX: number } {
+  // Auto-cycle every 10.0 seconds (first blink at t = 2.0s)
+  const autoCycle = (t + 8.0) % 10.0;
+
+  // Check if active in auto cycle or manual trigger
+  const manualElapsed = t - manualTriggerTime;
+  let elapsed = -1;
+
+  if (manualElapsed >= 0 && manualElapsed < 0.76) {
+    elapsed = manualElapsed;
+  } else if (autoCycle >= 0 && autoCycle < 0.76) {
+    elapsed = autoCycle;
+  }
+
+  if (elapsed < 0) {
+    return { scaleY: 1.0, scaleX: 1.0 };
+  }
+
+  // Single blink interpolation helper (with clear, readable closed hold)
+  const calcSingleBlink = (timeWithinBlink: number, duration = 0.32) => {
+    if (timeWithinBlink < 0.10) {
+      // Rapid closing: 1.0 -> 0.05 (100ms)
+      const p = timeWithinBlink / 0.10;
+      const easeClose = p * p;
+      return {
+        scaleY: THREE.MathUtils.lerp(1.0, 0.05, easeClose),
+        scaleX: THREE.MathUtils.lerp(1.0, 1.20, p),
+      };
+    } else if (timeWithinBlink < 0.18) {
+      // Clear closed hold: 80ms hold as squashed slit
+      return {
+        scaleY: 0.05,
+        scaleX: 1.20,
+      };
+    } else if (timeWithinBlink < duration) {
+      // Elastic spring opening: 0.05 -> 1.0 (140ms)
+      const p = (timeWithinBlink - 0.18) / 0.14;
+      const easeOpen = Math.sin((p * Math.PI) / 2);
+      return {
+        scaleY: THREE.MathUtils.lerp(0.05, 1.0, easeOpen),
+        scaleX: THREE.MathUtils.lerp(1.20, 1.0, p),
+      };
+    }
+    return { scaleY: 1.0, scaleX: 1.0 };
+  };
+
+  // Blink 1: 0.00s to 0.32s
+  if (elapsed < 0.32) {
+    return calcSingleBlink(elapsed);
+  }
+  // Brief pause: 0.32s to 0.44s
+  if (elapsed < 0.44) {
+    return { scaleY: 1.0, scaleX: 1.0 };
+  }
+  // Blink 2: 0.44s to 0.76s
+  if (elapsed < 0.76) {
+    return calcSingleBlink(elapsed - 0.44);
+  }
+
+  return { scaleY: 1.0, scaleX: 1.0 };
+}
+
 /** Procedural code editor screen texture */
 function makeLaptopScreenTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
@@ -251,8 +323,15 @@ function makeCanLabelTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-export default function LogoScene() {
+interface LogoSceneProps {
+  variant?: "hero" | "section" | "footer";
+}
+
+export default function LogoScene({ variant = "hero" }: LogoSceneProps) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const isSection = variant === "section";
+  const isFooter = variant === "footer";
+  const isEmbedded = isSection || isFooter;
 
   useEffect(() => {
     const canvas = ref.current;
@@ -717,9 +796,11 @@ export default function LogoScene() {
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     let raf = 0;
     let playing = false;
+    let inView = !isEmbedded;
     let t = 0;
     let last = 0;
-    let baseY = 0.25;
+    let manualBlinkTime = -999;
+    let baseY = isFooter ? 0.1 : isSection ? 0 : 0.25;
     let baseScale = 1;
 
     function render() {
@@ -728,7 +809,7 @@ export default function LogoScene() {
 
     function loop(now: number) {
       raf = 0;
-      if (reduced || document.hidden) {
+      if (reduced || !inView || document.hidden) {
         playing = false;
         return;
       }
@@ -761,6 +842,11 @@ export default function LogoScene() {
       // Scale: responsive base scale, gently recedes on scroll
       const currentScale = baseScale * (1 - progress * 0.3);
       logoGroup.scale.setScalar(currentScale);
+
+      // Eye blinking every 15 seconds (organic double-blink) + on-demand pointer click
+      const { scaleY: eyeScaleY, scaleX: eyeScaleX } = getEyeBlinkScale(t, manualBlinkTime);
+      eyeLMesh.scale.set(eyeScaleX, eyeScaleY, 1);
+      eyeRMesh.scale.set(eyeScaleX, eyeScaleY, 1);
 
       // Graceful fade into subsequent section
       const opacity = Math.max(0, 1 - progress * 1.6);
@@ -805,8 +891,8 @@ export default function LogoScene() {
 
       render();
 
-      // Pause rendering once scrolled completely past
-      if (progress > 0.995 && targetProgress >= 1) {
+      // Pause rendering once scrolled completely past (hero mode only)
+      if (!isEmbedded && progress > 0.995 && targetProgress >= 1) {
         playing = false;
         return;
       }
@@ -815,7 +901,7 @@ export default function LogoScene() {
     }
 
     function play() {
-      if (playing || reduced) return;
+      if (playing || reduced || !inView) return;
       playing = true;
       last = performance.now();
       raf = requestAnimationFrame(loop);
@@ -833,14 +919,28 @@ export default function LogoScene() {
       mouse.ty = event.clientY / window.innerHeight - 0.5;
     };
 
+    const onPointerDown = (event: PointerEvent) => {
+      // Do not blink when clicking interactive buttons or links
+      const target = event.target as HTMLElement | null;
+      if (target && target.closest("button, a, input, select, textarea, [role='button']")) {
+        return;
+      }
+      // Trigger an expressive on-demand blink whenever clicking the logo container
+      const container = canvas.closest("footer, section");
+      if (container && target && !container.contains(target)) {
+        return;
+      }
+      manualBlinkTime = t;
+    };
+
     const onVisibility = () => {
       if (document.hidden) pause();
-      else play();
+      else if (inView) play();
     };
 
     const resize = () => {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
       if (w === 0 || h === 0) return;
 
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -854,14 +954,28 @@ export default function LogoScene() {
       const isMobile = w < 768;
 
       // Logo reference width is ~3.88 world units
-      // Mobile: fill ~62% of screen width, placed higher up
-      // Desktop: fill ~32% of screen width, balanced above bottom content
-      const targetW = isMobile
-        ? vW * 0.62
-        : Math.min(vW * 0.32, vH * 0.44 * 1.51);
+      const targetW = isFooter
+        ? isMobile
+          ? Math.min(vW * 0.58, vH * 0.56 * 1.51)
+          : Math.min(vW * 0.36, vH * 0.64 * 1.51)
+        : isSection
+          ? isMobile
+            ? Math.min(vW * 0.48, vH * 0.48 * 1.51)
+            : Math.min(vW * 0.44, vH * 0.56 * 1.51)
+          : isMobile
+            ? vW * 0.62
+            : Math.min(vW * 0.32, vH * 0.44 * 1.51);
 
       baseScale = targetW / 3.88;
-      baseY = isMobile ? vH * 0.14 : vH * 0.08;
+      baseY = isFooter
+        ? isMobile
+          ? vH * 0.04
+          : vH * 0.03
+        : isSection
+          ? 0
+          : isMobile
+            ? vH * 0.14
+            : vH * 0.08;
 
       logoGroup.scale.setScalar(baseScale);
       logoGroup.position.y = baseY;
@@ -875,6 +989,8 @@ export default function LogoScene() {
         propTrophy.rotation.set(0.1, 0.4, 0);
         propCan.position.set(0.7, 1.45, -1.6);
         propCan.rotation.set(0.6, 0.8, 0.4);
+        render();
+      } else if (!playing) {
         render();
       }
     };
@@ -891,29 +1007,51 @@ export default function LogoScene() {
       render(); // Static frame
     } else {
       window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("pointerdown", onPointerDown, { passive: true });
       document.addEventListener("visibilitychange", onVisibility);
 
       const ro = new ResizeObserver(resize);
       ro.observe(canvas);
 
-      // Scroll observer synchronized with hero section exit
-      const observer = onScroll({
-        target: canvas.closest("section") ?? canvas,
-        sync: true,
-        enter: "top start",
-        leave: "top end",
-        onUpdate: (self) => {
-          targetProgress = Math.min(1, Math.max(0, self.progress));
-          if (targetProgress < 1 && !playing) play();
-        },
-      });
+      let scrollObserver: ReturnType<typeof onScroll> | null = null;
+      let io: IntersectionObserver | null = null;
 
-      play();
+      if (isEmbedded) {
+        if (typeof IntersectionObserver !== "undefined") {
+          io = new IntersectionObserver(
+            (entries) => {
+              inView = entries.some((entry) => entry.isIntersecting);
+              if (inView) play();
+              else pause();
+            },
+            { threshold: 0.01, rootMargin: "120px 0px" }
+          );
+          io.observe(canvas.closest("footer, section") ?? canvas);
+        } else {
+          inView = true;
+          play();
+        }
+      } else {
+        // Scroll observer synchronized with hero section exit
+        scrollObserver = onScroll({
+          target: canvas.closest("section") ?? canvas,
+          sync: true,
+          enter: "top start",
+          leave: "top end",
+          onUpdate: (self) => {
+            targetProgress = Math.min(1, Math.max(0, self.progress));
+            if (targetProgress < 1 && !playing) play();
+          },
+        });
+        play();
+      }
 
       return () => {
-        observer.revert();
+        scrollObserver?.revert();
+        io?.disconnect();
         ro.disconnect();
         window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerdown", onPointerDown);
         document.removeEventListener("visibilitychange", onVisibility);
         pause();
 
@@ -931,13 +1069,19 @@ export default function LogoScene() {
         renderer.dispose();
       };
     }
-  }, []);
+  }, [isEmbedded, isFooter, isSection]);
 
   return (
     <canvas
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-screen w-screen"
+      className={
+        isFooter
+          ? "pointer-events-none absolute inset-0 z-10 size-full"
+          : isSection
+            ? "pointer-events-none absolute inset-0 z-0 size-full"
+            : "pointer-events-none fixed inset-0 z-0 h-screen w-screen"
+      }
     />
   );
 }
