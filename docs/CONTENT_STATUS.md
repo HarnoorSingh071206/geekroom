@@ -109,7 +109,7 @@
 
 ## Events
 
-> Event content is in `lib/data/events.ts`. All current events are PLACEHOLDER.
+> Event content is in `lib/data/events.ts`. All current events are PLACEHOLDER. Page copy for `/events` (`eventsCopy`) lives in the same file; the 3D ticket stack and cards render the bracketed placeholder text as-is.
 
 | Item | Status | Notes |
 |---|---|---|
@@ -195,9 +195,9 @@
 
 | Item | Status | Notes | Location |
 |---|---|---|---|
-| Joining process description | ✅ VERIFIED | Generic but accurate — 4 steps | `app/join/page.tsx` |
+| Joining process description | ✅ VERIFIED | Generic but accurate — 4 steps | `lib/data/join.ts` (moved from the page 2026-12-06) |
 | Form submission endpoint | ❌ MISSING | No backend configured | Integrate Formspree / Resend / Google Forms |
-| Eligibility rules | 🔧 PLACEHOLDER | "All students" — verify with society | `app/join/page.tsx` |
+| Eligibility rules | 🔧 PLACEHOLDER | "All students" — verify with society | `lib/data/join.ts` |
 | Recruitment process details | ❌ MISSING | No detailed process documented | Add when confirmed |
 
 ---

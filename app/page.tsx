@@ -2,23 +2,21 @@
  * Geek Room — Official Homepage (/)
  *
  * Exact architectural layout & animation rhythm mirroring https://mistral.ai/:
- * - 00 HeroSection             : Centered hero typography + HeroCanvas particle/web backdrop + Mistral architectural rail/square animations
- * - 01 DomainMarquee           : Seamless infinite bordered square tile carousel with drag + hover deceleration
- * - 02 StringsSection          : Interactive desktop physics node graph tethered with live SVG strings
- * - 03 StickyPillarsSection    : Razorpay-style sticky tab bar + scroll-linked stacking pillar & domain cards
- * - 04 DomainShowcaseAccordion : Razorpay Agentic Suite-style wireframe grid, dashed cross-lines, & staggered zig-zag cards covering all 9 GTBIT domains
- * - 05 LogoShowcaseSection     : Open 3D blinking <GR/> logo showcase right above the footer
+ * - 00 HeroSection             : Pixel Workshop hero — paintable dot-matrix wordmark + domain colour hotbar
+ * - 02 SkillCitySection        : Scroll-built 3D pixel city — 11 skill towers + GR tower linked by sky-bridges; tap to see links
+ * - 03 CardGalaxySection       : three.js Card Galaxy — 4 packs burst into 17 holographic 3D cards on scroll (CardPacksSection = no-WebGL fallback)
+ * - 04 SquadForgeSection       : three.js Squad Forge — voxel sculpture re-forms per squad icon on scroll + typing squad terminal (DomainShowcaseAccordion kept on disk)
+ * - 05 ProofForgeSection       : three.js Proof Forge — voxel "?" re-forms into a glowing "✓" on scroll (LogoShowcaseSection kept on disk)
  *
- * ChinkuRobot renders globally from app/layout.tsx.
+ * PixelCore (scroll-driven voxel companion) renders globally from app/layout.tsx.
  */
 
 import type { Metadata } from "next";
 import HeroSection from "@/components/sections/HeroSection";
-import DomainMarquee from "@/components/sections/DomainMarquee";
-import StringsSection from "@/components/sections/StringsSection";
-import StickyPillarsSection from "@/components/sections/StickyPillarsSection";
-import DomainShowcaseAccordion from "@/components/sections/DomainShowcaseAccordion";
-import LogoShowcaseSection from "@/components/sections/LogoShowcaseSection";
+import SkillCitySection from "@/components/sections/SkillCitySection";
+import CardGalaxySection from "@/components/sections/CardGalaxySection";
+import SquadForgeSection from "@/components/sections/SquadForgeSection";
+import ProofForgeSection from "@/components/sections/ProofForgeSection";
 
 export const metadata: Metadata = {
   title: "Geek Room — GTBIT Tech Society",
@@ -30,11 +28,10 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <DomainMarquee />
-      <StringsSection />
-      <StickyPillarsSection />
-      <DomainShowcaseAccordion />
-      <LogoShowcaseSection />
+      <SkillCitySection />
+      <CardGalaxySection />
+      <SquadForgeSection />
+      <ProofForgeSection />
     </>
   );
 }

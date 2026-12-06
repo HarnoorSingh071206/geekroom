@@ -51,3 +51,12 @@ export const navItems: NavItem[] = [
   { label: "Archive",  href: "/archive" },
   { label: "Join",     href: "/join" },
 ];
+
+/**
+ * Routes where the Striker GR-7 football mascot (components/animations/ChinkuRobot.tsx)
+ * is shown (it is mounted in app/layout.tsx and checks this list). The PixelSnake strip
+ * and the PixelCore corner widget hide themselves on these routes so nothing overlaps
+ * the mascot or its end-of-page goal.
+ */
+export const mascotRoutes: string[] = ["/events"];
+

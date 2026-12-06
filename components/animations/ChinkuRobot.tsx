@@ -27,14 +27,31 @@
  *      power stance facing away from the camera where "GEEKROOM" and "#7" are
  *      proudly displayed, shouting "SIUUUUUUUU! 💥 #7", then turns back to user.
  *    - "somersault", "jump", "fall", "say_hi".
+ * 7. Scroll Pitch — Pixel Turf Trail: while dribbling on scroll, the ball kicks
+ *    up instanced voxel "turf" pixels in the 9 domain colours (lib/data/domains.ts).
+ *    Faster scrolling = denser trail. Disabled under prefers-reduced-motion.
+ * 8. Scroll Pitch — End-of-Page Goal: when the visitor reaches the bottom of any
+ *    scrollable page, a voxel goal frame rises out of the ground at the right edge.
+ *    Striker lines up, shoots the ball into the net (net bulge + voxel confetti),
+ *    and celebrates. Scrolling back up sinks the goal and resets for a rematch.
+ *    Reduced motion: goal appears/disappears instantly, ball placed in net, no FX.
+ *
+ * Mounting (2026-12-06): rendered once in app/layout.tsx and shown only on the
+ * routes in `mascotRoutes` (lib/data/config.ts). It must live outside <main>:
+ * <main> is a z-10 stacking context, so a mascot inside it was painted under
+ * the footer at the bottom of the page.
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { prefersReducedMotion } from "@/lib/animations/anime";
+import { allDomains } from "@/lib/data/domains";
+import { resolveCssColor } from "@/lib/utils/cssColor";
+import { usePathname } from "next/navigation";
+import { mascotRoutes } from "@/lib/data/config";
 
-type TrickType = "idle" | "suii" | "somersault" | "jump" | "fall" | "say_hi";
+type TrickType = "idle" | "suii" | "somersault" | "jump" | "fall" | "say_hi" | "goal";
 
 // ============================================================================
 // PROCEDURAL CANVAS TEXTURE GENERATORS
@@ -364,7 +381,7 @@ function updateVisorCanvas(canvas: HTMLCanvasElement, expr: TrickType) {
       ctx.arc(cx, 126, 8, 0, Math.PI * 2);
       ctx.fill();
     }
-  } else if (expr === "jump") {
+  } else if (expr === "jump" || expr === "goal") {
     for (const cx of [82, 174]) {
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = teal;
@@ -424,6 +441,37 @@ function updateVisorCanvas(canvas: HTMLCanvasElement, expr: TrickType) {
 }
 
 // ============================================================================
+// SCROLL PITCH HELPERS
+// ============================================================================
+
+/**
+ * Pushes line-segment vertices for a lattice spanning the quad a→b→c→d
+ * (`nu` divisions along a→b, `nv` along a→d). Used for the goal net.
+ */
+function pushQuadLattice(
+  out: number[],
+  a: THREE.Vector3,
+  b: THREE.Vector3,
+  c: THREE.Vector3,
+  d: THREE.Vector3,
+  nu: number,
+  nv: number
+) {
+  const p = new THREE.Vector3();
+  const q = new THREE.Vector3();
+  for (let j = 0; j <= nv; j++) {
+    p.lerpVectors(a, d, j / nv);
+    q.lerpVectors(b, c, j / nv);
+    out.push(p.x, p.y, p.z, q.x, q.y, q.z);
+  }
+  for (let i = 0; i <= nu; i++) {
+    p.lerpVectors(a, b, i / nu);
+    q.lerpVectors(d, c, i / nu);
+    out.push(p.x, p.y, p.z, q.x, q.y, q.z);
+  }
+}
+
+// ============================================================================
 // ROTATING COMMUNITY & MOTIVATIONAL QUOTES (Every 10 to 15 seconds)
 // A blend of funny hacker humor, motivational builder energy, and society perks.
 // ============================================================================
@@ -441,7 +489,14 @@ const ROBOT_QUOTES: string[] = [
 // MAIN COMPONENT
 // ============================================================================
 
+/** Shows the mascot only on mascot routes; remounts it fresh on each visit. */
 export default function ChinkuRobot() {
+  const pathname = usePathname();
+  if (!mascotRoutes.includes(pathname)) return null;
+  return <StrikerMascot />;
+}
+
+function StrikerMascot() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hitboxRef = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
@@ -498,6 +553,8 @@ export default function ChinkuRobot() {
   }, []);
 
   const handleNextTrick = useCallback(() => {
+    // Don't interrupt the end-of-page goal shot
+    if (activeTrickRef.current === "goal") return;
     const trickOrder: TrickType[] = ["suii", "somersault", "jump", "fall", "say_hi"];
     const nextIndex = currentTrickIndex % trickOrder.length;
     triggerTrick(trickOrder[nextIndex]);
@@ -874,6 +931,197 @@ export default function ChinkuRobot() {
     scene.add(shadowMesh);
 
     // -------------------------------------------------------------
+    // SCROLL PITCH (1/2): PIXEL TURF TRAIL — pooled instanced voxels
+    // Colours come from the 9 domain tokens in lib/data/domains.ts.
+    // -------------------------------------------------------------
+    const domainPalette = allDomains
+      .map((d) => resolveCssColor(d.color))
+      .filter((c): c is THREE.Color => c !== null);
+    if (domainPalette.length === 0) domainPalette.push(matTealGlow.color.clone());
+
+    const VOXEL_POOL = 220;
+    const VOXEL_SIZE = 0.09;
+    const geomVoxel = new THREE.BoxGeometry(VOXEL_SIZE, VOXEL_SIZE, VOXEL_SIZE);
+    const matVoxel = new THREE.MeshBasicMaterial(); // white base; per-instance colour applied
+    const voxelMesh = new THREE.InstancedMesh(geomVoxel, matVoxel, VOXEL_POOL);
+    voxelMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    voxelMesh.frustumCulled = false;
+    scene.add(voxelMesh);
+
+    const vPos = new Float32Array(VOXEL_POOL * 3);
+    const vVel = new Float32Array(VOXEL_POOL * 3);
+    const vLife = new Float32Array(VOXEL_POOL); // seconds remaining; <= 0 means dead
+    const vMaxLife = new Float32Array(VOXEL_POOL);
+    const vScale = new Float32Array(VOXEL_POOL);
+    const vSpin = new Float32Array(VOXEL_POOL);
+    let voxelCursor = 0;
+    let voxelsAlive = false;
+    let paletteIndex = 0;
+    let voxelScaleMul = 1; // enlarged on mobile where the dock is only 120px tall
+    const voxelDummy = new THREE.Object3D();
+
+    voxelDummy.scale.setScalar(0);
+    voxelDummy.updateMatrix();
+    for (let i = 0; i < VOXEL_POOL; i++) {
+      voxelMesh.setMatrixAt(i, voxelDummy.matrix);
+      voxelMesh.setColorAt(i, domainPalette[i % domainPalette.length]);
+    }
+    voxelMesh.instanceMatrix.needsUpdate = true;
+    if (voxelMesh.instanceColor) voxelMesh.instanceColor.needsUpdate = true;
+
+    const spawnVoxel = (
+      x: number, y: number, z: number,
+      vx: number, vy: number, vz: number,
+      life: number, scale: number
+    ) => {
+      const i = voxelCursor;
+      voxelCursor = (voxelCursor + 1) % VOXEL_POOL;
+      vPos[i * 3] = x;
+      vPos[i * 3 + 1] = y;
+      vPos[i * 3 + 2] = z;
+      vVel[i * 3] = vx;
+      vVel[i * 3 + 1] = vy;
+      vVel[i * 3 + 2] = vz;
+      vLife[i] = life;
+      vMaxLife[i] = life;
+      vScale[i] = scale * voxelScaleMul;
+      vSpin[i] = (Math.random() - 0.5) * 10;
+      voxelMesh.setColorAt(i, domainPalette[paletteIndex % domainPalette.length]);
+      paletteIndex++;
+      if (voxelMesh.instanceColor) voxelMesh.instanceColor.needsUpdate = true;
+      voxelsAlive = true;
+    };
+
+    const burstVoxels = (x: number, y: number, z: number, count: number, power: number) => {
+      if (reduced) return;
+      for (let n = 0; n < count; n++) {
+        const a = Math.random() * Math.PI;
+        spawnVoxel(
+          x, y, z,
+          Math.cos(a) * power * (0.4 + Math.random()),
+          (0.6 + Math.random()) * power * 1.3,
+          (Math.random() - 0.5) * power,
+          1.0 + Math.random() * 0.8,
+          0.8 + Math.random() * 0.9
+        );
+      }
+    };
+
+    const updateVoxels = (dt: number) => {
+      if (!voxelsAlive) return;
+      let anyAlive = false;
+      for (let i = 0; i < VOXEL_POOL; i++) {
+        if (vLife[i] <= 0) continue;
+        vLife[i] -= dt;
+        if (vLife[i] <= 0) {
+          voxelDummy.scale.setScalar(0);
+          voxelDummy.updateMatrix();
+          voxelMesh.setMatrixAt(i, voxelDummy.matrix);
+          continue;
+        }
+        anyAlive = true;
+        const i3 = i * 3;
+        vVel[i3 + 1] -= 9.5 * dt;
+        vPos[i3] += vVel[i3] * dt;
+        vPos[i3 + 1] += vVel[i3 + 1] * dt;
+        vPos[i3 + 2] += vVel[i3 + 2] * dt;
+        const floor = GROUND_Y + VOXEL_SIZE * 0.5 * vScale[i];
+        if (vPos[i3 + 1] < floor) {
+          vPos[i3 + 1] = floor;
+          vVel[i3 + 1] *= -0.32;
+          vVel[i3] *= 0.55;
+          vVel[i3 + 2] *= 0.55;
+        }
+        const age = 1 - vLife[i] / vMaxLife[i];
+        const s = vScale[i] * (age > 0.7 ? 1 - (age - 0.7) / 0.3 : 1);
+        voxelDummy.position.set(vPos[i3], vPos[i3 + 1], vPos[i3 + 2]);
+        voxelDummy.rotation.set(vSpin[i] * age, vSpin[i] * age * 0.6, 0);
+        voxelDummy.scale.setScalar(Math.max(0.0001, s));
+        voxelDummy.updateMatrix();
+        voxelMesh.setMatrixAt(i, voxelDummy.matrix);
+      }
+      voxelMesh.instanceMatrix.needsUpdate = true;
+      voxelsAlive = anyAlive;
+    };
+
+    // -------------------------------------------------------------
+    // SCROLL PITCH (2/2): END-OF-PAGE VOXEL GOAL
+    // Built in local space with the mouth on the x = 0 plane and the
+    // net extending to +x, then yawed so the mouth faces left/toward
+    // the camera (readable under the orthographic projection).
+    // -------------------------------------------------------------
+    const GOAL_CUBE = 0.12;
+    const GOAL_W = GOAL_CUBE * 12; // 1.44
+    const GOAL_H = GOAL_CUBE * 14; // 1.68
+    const GOAL_D = 0.75;
+    const GOAL_YAW = 0.95;
+    const W2 = GOAL_W / 2;
+
+    const goalRoot = new THREE.Group();
+    goalRoot.rotation.y = GOAL_YAW;
+    goalRoot.visible = false;
+    scene.add(goalRoot);
+
+    // Pixel frame: stacked cubes for both posts + crossbar
+    const frameCells: THREE.Vector3[] = [];
+    for (let i = 0; i < 14; i++) {
+      const y = GOAL_CUBE / 2 + i * GOAL_CUBE;
+      frameCells.push(new THREE.Vector3(0, y, -W2), new THREE.Vector3(0, y, W2));
+    }
+    for (let i = 1; i < 12; i++) {
+      frameCells.push(new THREE.Vector3(0, GOAL_H - GOAL_CUBE / 2, -W2 + i * GOAL_CUBE));
+    }
+    const geomGoalCube = new THREE.BoxGeometry(GOAL_CUBE * 0.92, GOAL_CUBE * 0.92, GOAL_CUBE * 0.92);
+    const goalFrame = new THREE.InstancedMesh(geomGoalCube, matWhiteStripe, frameCells.length);
+    const frameDummy = new THREE.Object3D();
+    frameCells.forEach((cell, i) => {
+      frameDummy.position.copy(cell);
+      frameDummy.updateMatrix();
+      goalFrame.setMatrixAt(i, frameDummy.matrix);
+    });
+    goalFrame.instanceMatrix.needsUpdate = true;
+    goalRoot.add(goalFrame);
+
+    // Net lattice (top, back, two sides) — scaled on +x for the net-bulge effect
+    const netGroup = new THREE.Group();
+    goalRoot.add(netGroup);
+    const backTop = GOAL_H * 0.72;
+    const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    const netVerts: number[] = [];
+    pushQuadLattice(netVerts, v3(0, GOAL_H, -W2), v3(0, GOAL_H, W2), v3(GOAL_D, backTop, W2), v3(GOAL_D, backTop, -W2), 10, 4);
+    pushQuadLattice(netVerts, v3(GOAL_D, backTop, -W2), v3(GOAL_D, backTop, W2), v3(GOAL_D, 0, W2), v3(GOAL_D, 0, -W2), 10, 8);
+    pushQuadLattice(netVerts, v3(0, GOAL_H, -W2), v3(GOAL_D, backTop, -W2), v3(GOAL_D, 0, -W2), v3(0, 0, -W2), 4, 10);
+    pushQuadLattice(netVerts, v3(0, GOAL_H, W2), v3(GOAL_D, backTop, W2), v3(GOAL_D, 0, W2), v3(0, 0, W2), 4, 10);
+    const geomNet = new THREE.BufferGeometry();
+    geomNet.setAttribute("position", new THREE.Float32BufferAttribute(netVerts, 3));
+    const matNet = new THREE.LineBasicMaterial({
+      color: resolveCssColor("var(--m-teal-bright)") ?? matTealGlow.color.clone(),
+      transparent: true,
+      opacity: 0.6,
+    });
+    netGroup.add(new THREE.LineSegments(geomNet, matNet));
+
+    // Where the ball rests once scored (local goal space → world each frame)
+    const NET_BALL_LOCAL = new THREE.Vector3(GOAL_D * 0.6, 0.2, 0);
+    const netBallWorld = new THREE.Vector3();
+    const goalBallStart = new THREE.Vector3();
+    const getNetBallWorld = () => {
+      goalRoot.updateMatrixWorld();
+      return goalRoot.localToWorld(netBallWorld.copy(NET_BALL_LOCAL));
+    };
+
+    let goalX = 3;           // world x of the goal mouth (set in computeBounds)
+    let kickX = 1;           // where Striker stands to take the shot
+    let goalRise = 0;        // 0 = buried, 1 = fully risen
+    let goalScored = false;
+    let finaleOn = false;
+    let finaleWasOn = false;
+    let netKick = 0;         // 1 → 0 decay driving the net wobble
+    let kickFxDone = false;
+    let goalFxDone = false;
+    let trailAcc = 0;
+
+    // -------------------------------------------------------------
     // VIEWPORT BOUNDS & SCROLL DETECTION
     // -------------------------------------------------------------
     let minX = -3.8;
@@ -901,19 +1149,28 @@ export default function ChinkuRobot() {
         minX = -viewWidth / 2 + 1.25;
         maxX = viewWidth / 2 - 1.25;
       }
+
+      // Goal sits against the right edge (its footprint spans ~-0.6…+1.05 around goalX)
+      goalX = viewWidth / 2 - (w < 768 ? 1.25 : 1.6);
+      kickX = goalX - (w < 768 ? 1.9 : 2.8);
+      voxelScaleMul = w < 768 ? 1.6 : 1;
     };
 
     window.addEventListener("resize", computeBounds);
     computeBounds();
 
     let scrollProgress = 0;
+    let pageScrollable = false;
     let isActivelyScrolling = false;
     let scrollStopTimer: NodeJS.Timeout | number;
 
     const onScroll = () => {
       const scrollY = window.scrollY;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const rawMax = document.documentElement.scrollHeight - window.innerHeight;
+      const maxScroll = Math.max(1, rawMax);
       scrollProgress = Math.min(1, Math.max(0, scrollY / maxScroll));
+      // Only stage the goal finale on pages with a real scroll journey
+      pageScrollable = rawMax > window.innerHeight * 0.5;
 
       isActivelyScrolling = true;
       clearTimeout(scrollStopTimer);
@@ -955,8 +1212,36 @@ export default function ChinkuRobot() {
       const pulse = 0.7 + 0.3 * Math.sin(now * 0.006);
       matOrangeGlow.emissiveIntensity = pulse;
 
-      // Calculate Target X from Scroll Progress
-      const targetX = minX + scrollProgress * (maxX - minX);
+      // -----------------------------------------------------------
+      // END-OF-PAGE GOAL FINALE STATE (hysteresis avoids flicker)
+      // -----------------------------------------------------------
+      if (!finaleOn && pageScrollable && scrollProgress >= 0.985) finaleOn = true;
+      else if (finaleOn && (scrollProgress < 0.94 || !pageScrollable)) finaleOn = false;
+
+      const riseTarget = finaleOn ? 1 : 0;
+      if (reduced) {
+        goalRise = riseTarget;
+      } else {
+        goalRise += (riseTarget - goalRise) * Math.min(1, dt * (finaleOn ? 3.2 : 4.5));
+        if (Math.abs(riseTarget - goalRise) < 0.002) goalRise = riseTarget;
+      }
+      goalRoot.visible = goalRise > 0.001;
+      goalRoot.position.set(goalX, GROUND_Y - (1 - goalRise) * (GOAL_H + 0.4), 0);
+      netKick = Math.max(0, netKick - dt * 1.8);
+      netGroup.scale.x = reduced ? 1 : 1 + Math.sin((1 - netKick) * Math.PI * 3) * netKick * 0.35;
+
+      // Turf dust as the goal breaks through the ground
+      if (finaleOn && !finaleWasOn) burstVoxels(goalX + 0.2, GROUND_Y + 0.05, 0, 26, 1.6);
+      finaleWasOn = finaleOn;
+
+      // Once the goal has fully sunk, give the ball back for a rematch
+      if (!finaleOn && goalRise === 0 && goalScored) {
+        goalScored = false;
+        burstVoxels(currentX + 0.55, GROUND_Y + 0.05, 0.3, 10, 0.8);
+      }
+
+      // Calculate Target X from Scroll Progress (pinned to the shooting spot during the finale)
+      const targetX = finaleOn ? kickX : minX + scrollProgress * (maxX - minX);
       const dx = targetX - currentX;
       const speed = Math.abs(dx);
 
@@ -1040,6 +1325,23 @@ export default function ChinkuRobot() {
           }
           ballMesh.rotation.x += dt * 3;
           shadowMesh.scale.setScalar(ROBOT_SCALE * (1 - stepBounce * 0.6));
+
+          // Pixel turf trail kicked up behind the ball — denser when scrolling faster
+          trailAcc += dt * Math.min(55, 10 + speed * 40);
+          const dir = dx >= 0 ? 1 : -1;
+          while (trailAcc >= 1) {
+            trailAcc -= 1;
+            spawnVoxel(
+              ballMesh.position.x - dir * 0.12,
+              GROUND_Y + 0.05,
+              ballMesh.position.z + (Math.random() - 0.5) * 0.3,
+              -dir * (0.3 + Math.random() * 0.9),
+              0.8 + Math.random() * 1.6,
+              (Math.random() - 0.5) * 0.8,
+              0.7 + Math.random() * 0.6,
+              0.7 + Math.random() * 0.6
+            );
+          }
         } else {
           // =======================================================
           // AT REST: FACING DIRECTLY TOWARDS THE USER!
@@ -1071,6 +1373,98 @@ export default function ChinkuRobot() {
           ballMesh.position.set(currentX + 0.55, GROUND_Y + 0.14, 0.3);
           ballMesh.rotation.y += dt * 0.7;
           shadowMesh.scale.setScalar(ROBOT_SCALE * (1 - idleBounce * 0.6));
+
+          // In position with the goal fully up → take the shot automatically
+          if (finaleOn && !goalScored && goalRise > 0.97 && Math.abs(kickX - currentX) < 0.06) {
+            activeTrickRef.current = "goal";
+            trickTimerRef.current = 0;
+            kickFxDone = false;
+            goalFxDone = false;
+            goalBallStart.set(currentX + 0.6, GROUND_Y + 0.14, 0.3);
+            setSpeechText("Lining up the shot");
+          }
+        }
+      } else if (currentTrick === "goal") {
+        // =========================================================
+        // FINALE: END-OF-PAGE GOAL
+        // 1. Wind-up facing the goal  2. Strike — ball arcs into net
+        // 3. Net bulge + voxel confetti, double-hop celebration
+        // =========================================================
+        trickTimerRef.current += dt;
+        const duration = 2.8;
+        const u = reduced ? 1 : Math.min(1, trickTimerRef.current / duration);
+        const KICK_AT = 0.3;
+        const LAND_AT = 0.52;
+        const target = getNetBallWorld();
+
+        if (u < KICK_AT) {
+          const p = u / KICK_AT;
+          curFacingYaw += (Math.PI * 0.42 - curFacingYaw) * Math.min(1, dt * 10);
+          robotRoot.rotation.set(0, curFacingYaw, 0);
+          robotRoot.position.y = GROUND_Y;
+          torsoMesh.rotation.set(-0.08 * p, 0, 0);
+          legRGroup.rotation.set(0.9 * p, 0, 0); // draw kicking leg back
+          legLGroup.rotation.set(-0.1 * p, 0, 0);
+          armLGroup.rotation.set(-0.6 * p, 0, -0.5 * p);
+          armRGroup.rotation.set(0.5 * p, 0, 0.3 * p);
+          ballMesh.position.copy(goalBallStart);
+        } else if (u < LAND_AT) {
+          const p = (u - KICK_AT) / (LAND_AT - KICK_AT);
+          const strike = Math.min(1, p * 4);
+          robotRoot.rotation.set(0, curFacingYaw, 0);
+          legRGroup.rotation.set(0.9 - 2.1 * strike, 0, 0); // leg snaps through the ball
+          torsoMesh.rotation.set(0.1 * strike, 0, 0);
+
+          if (!kickFxDone) {
+            kickFxDone = true;
+            burstVoxels(goalBallStart.x, GROUND_Y + 0.05, goalBallStart.z, 10, 1.0);
+          }
+
+          // Ball arcs into the net
+          const e = 1 - Math.pow(1 - p, 2);
+          ballMesh.position.lerpVectors(goalBallStart, target, e);
+          ballMesh.position.y += Math.sin(p * Math.PI) * 0.9;
+          ballMesh.rotation.z -= dt * 22;
+          if (!reduced && Math.random() < 0.7) {
+            spawnVoxel(
+              ballMesh.position.x, ballMesh.position.y, ballMesh.position.z,
+              -0.4 + Math.random() * 0.3, Math.random() * 0.5, 0,
+              0.5, 0.6
+            );
+          }
+        } else {
+          if (!goalFxDone) {
+            goalFxDone = true;
+            netKick = 1;
+            burstVoxels(target.x, target.y + 0.4, target.z, 60, 2.4);
+            setSpeechText("GOAL! You reached the end");
+          }
+          ballMesh.position.copy(target);
+
+          const p = (u - LAND_AT) / (1 - LAND_AT);
+          curFacingYaw += (0 - curFacingYaw) * Math.min(1, dt * 8);
+          robotRoot.rotation.set(0, curFacingYaw, 0);
+          const hop = reduced ? 0 : Math.abs(Math.sin(p * Math.PI * 2)) * 0.7 * (1 - p * 0.3);
+          robotRoot.position.y = GROUND_Y + hop;
+          torsoMesh.rotation.set(0, 0, 0);
+          armLGroup.rotation.set(0, 0, -2.4);
+          armRGroup.rotation.set(0, 0, 2.4);
+          legLGroup.rotation.set(0, 0, 0);
+          legRGroup.rotation.set(0, 0, 0);
+          shadowMesh.scale.setScalar(ROBOT_SCALE * Math.max(0.3, 1 - hop * 0.5));
+        }
+
+        if (u >= 1) {
+          activeTrickRef.current = "idle";
+          goalScored = true;
+          robotRoot.position.y = GROUND_Y;
+          armLGroup.rotation.set(0, 0, 0);
+          armRGroup.rotation.set(0, 0, 0);
+          setTimeout(() => {
+            if (activeTrickRef.current === "idle") {
+              setSpeechText("Scroll up for a rematch");
+            }
+          }, 2600);
         }
       } else if (currentTrick === "suii") {
         // =========================================================
@@ -1342,6 +1736,12 @@ export default function ChinkuRobot() {
         }
       }
 
+      // After scoring, the ball stays in the net (and sinks with it on scroll-up)
+      if (goalScored && activeTrickRef.current !== "goal") {
+        ballMesh.position.copy(getNetBallWorld());
+      }
+
+      updateVoxels(dt);
       renderer.render(scene, camera);
     };
 
@@ -1363,6 +1763,13 @@ export default function ChinkuRobot() {
       geomVisor.dispose();
       geomBall.dispose();
       geomShadow.dispose();
+      geomVoxel.dispose();
+      matVoxel.dispose();
+      voxelMesh.dispose();
+      geomGoalCube.dispose();
+      goalFrame.dispose();
+      geomNet.dispose();
+      matNet.dispose();
     };
   }, []);
 

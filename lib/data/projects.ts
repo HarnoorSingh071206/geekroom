@@ -6,7 +6,7 @@
  * Add only verified, real projects and achievements.
  */
 
-import type { Project, Achievement } from "@/lib/types";
+import type { Project, Achievement, ProjectsPageCopy } from "@/lib/types";
 
 export const projects: Project[] = [
   {
@@ -47,3 +47,30 @@ export function getFeaturedProjects(): Project[] {
 export function getProjectById(id: string): Project | undefined {
   return projects.find((p) => p.id === id);
 }
+
+/**
+ * UI copy for /projects (app/projects/page.tsx + components/features/ProjectBench.tsx).
+ * "Open slot" cards are an invitation to pitch a project — not invented projects.
+ */
+export const projectsCopy: ProjectsPageCopy = {
+  backLabel: "Home",
+  kicker: "What we build",
+  heading: "Projects & Achievements",
+  intro:
+    "Real projects. Real contributors. No fabricated stats or invented achievements. This page grows as the community does.",
+  benchHint: "Hover a card · click to open it",
+  projectsHeading: "On the bench",
+  statusLabels: { active: "Active", completed: "Completed", planned: "Planned" },
+  techLabel: "Built with",
+  githubLabel: "GitHub",
+  liveLabel: "Live",
+  linksPending: "Links coming soon",
+  openSlotLabel: "Open slot",
+  openSlotTitle: "Your project here",
+  openSlotBody: "Have an idea worth building? Bring it to Geek Room and build it with a team.",
+  pitchLabel: "Pitch a project",
+  pitchHref: "/join",
+  achievementsHeading: "Achievements",
+  achievementsEmptyTitle: "Achievements will be listed here as they happen.",
+  achievementsEmptyBody: "No fabricated results. This page grows with the community.",
+};

@@ -5,7 +5,7 @@
  *
  * Implements the floating frosted glass capsule navbar inspired by
  * modern digital interfaces (Screenshot_20261124_205056.png):
- * - Floating rounded pill bar with frosted glass backdrop blur & border glow
+ * - Floating square-cornered bar: clear at the top, frosted glass (blur + saturate) once scrolled
  * - Symmetrical 3-zone layout: Left navigation, Center brand wordmark, Right links & CTA
  * - Solid high-contrast white pill CTA button ("GET STARTED")
  * - Mobile responsive drawer with accessible focus and keyboard management
@@ -88,10 +88,11 @@ export default function Navigation() {
         {/* Floating Capsule Bar */}
         <nav
           aria-label="Main navigation"
-          className={`pointer-events-auto relative w-full max-w-6xl rounded-full transition-all duration-300 ${
+          className={`font-pixel pointer-events-auto relative w-full max-w-7xl rounded-none transition-all duration-300 ${
             scrolled
-              ? "bg-[#0c0d14]/85 backdrop-blur-2xl border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_1px_rgba(255,255,255,0.18)]"
-              : "bg-[#0e1017]/65 backdrop-blur-xl md:backdrop-blur-2xl border border-white/[0.12] shadow-[0_8px_32px_rgba(0,0,0,0.36),inset_0_1px_1px_rgba(255,255,255,0.15)]"
+              ? /* Glass on scroll: translucent tint + heavy blur + saturation boost */
+                "bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-150 border border-white/60 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.25)]"
+              : "bg-transparent border border-white/60"
           }`}
         >
           <div className="flex items-center justify-between h-13 md:h-14 px-4 sm:px-6 md:px-7">
@@ -131,16 +132,16 @@ export default function Navigation() {
                 className="group flex items-center gap-1 font-bold tracking-[0.22em] text-sm md:text-base uppercase text-white hover:text-white/90 transition-all select-none"
                 aria-label={`${SITE_NAME} — Home`}
               >
-                <span className="font-mono text-xs md:text-sm text-[var(--color-gr-accent)] font-semibold transition-transform duration-200 group-hover:-translate-x-0.5">
+                <span className="font-pixel text-xs md:text-sm text-[var(--color-gr-accent)] font-semibold transition-transform duration-200 group-hover:-translate-x-0.5">
                   &lt;
                 </span>
-                <span className="font-sans font-extrabold tracking-[0.22em] text-white drop-shadow-[0_0_14px_rgba(255,255,255,0.2)]">
+                <span className="font-pixel font-bold tracking-[0.22em] text-white drop-shadow-[0_0_14px_rgba(255,255,255,0.2)]">
                   {SITE_NAME}
                 </span>
-                <span className="font-mono text-xs md:text-sm text-[var(--color-gr-accent-2)] font-semibold">
+                <span className="font-pixel text-xs md:text-sm text-[var(--color-gr-accent-2)] font-semibold">
                   /
                 </span>
-                <span className="font-mono text-xs md:text-sm text-[var(--color-gr-accent)] font-semibold transition-transform duration-200 group-hover:translate-x-0.5">
+                <span className="font-pixel text-xs md:text-sm text-[var(--color-gr-accent)] font-semibold transition-transform duration-200 group-hover:translate-x-0.5">
                   &gt;
                 </span>
               </Link>
@@ -226,7 +227,7 @@ export default function Navigation() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.98 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
-                className="md:hidden absolute top-[calc(100%+0.5rem)] inset-x-0 rounded-3xl bg-[#0c0d14]/95 backdrop-blur-2xl border border-white/15 p-5 shadow-[0_20px_50px_rgba(0,0,0,0.7)]"
+                className="md:hidden absolute top-[calc(100%+0.5rem)] inset-x-0 rounded-none bg-[#0c0d14]/95 backdrop-blur-2xl border border-white/15 p-5 shadow-[0_20px_50px_rgba(0,0,0,0.7)]"
               >
                 <ul className="flex flex-col gap-1.5" role="list">
                   {ALL_MOBILE_LINKS.map((item) => {

@@ -1,7 +1,8 @@
 import type { PillarVisualKind, PixelIconName } from "@/lib/types";
 import { PixelIcon } from "@/components/ui/MistralUI";
 
-const VISUAL_ICON_MAP: Record<PillarVisualKind, { icon: PixelIconName; code: string }> = {
+/** Icon + code per visual kind. Exported for reuse by CardPacksSection card art. */
+export const VISUAL_ICON_MAP: Record<PillarVisualKind, { icon: PixelIconName; code: string }> = {
   web: { icon: "globe", code: "01" },
   aiml: { icon: "brain", code: "02" },
   dsa: { icon: "code", code: "03" },

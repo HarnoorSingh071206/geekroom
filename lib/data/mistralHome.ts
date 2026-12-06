@@ -13,11 +13,16 @@
  */
 
 import type {
+  ProofForgeCopy,
+  SquadForgeCopy,
+  CardPacksCopy,
   DomainShowcaseGroup,
   GoDeeperCard,
   MarqueeTile,
   PillarSectionItem,
   RazorpayPillarItem,
+  SkillCircuitCopy,
+  SkillCityCopy,
   StringNodeItem,
 } from "@/lib/types";
 
@@ -47,6 +52,23 @@ export const stringNodes: StringNodeItem[] = [
   { id: "n10", label: "Events & stage", highlighted: false },
   { id: "n11", label: "Social & outreach", highlighted: false },
 ];
+
+/** Copy for the Skill Circuit section (components/sections/SkillCircuitSection.tsx), which uses `stringNodes` as its chips. */
+export const skillCircuitCopy: SkillCircuitCopy = {
+  kicker: "// skill circuit",
+  heading: "Every skill connects when you build together.",
+  poweringHint: "scroll to power the board",
+  linkedHint: "all skills linked. pick any two to connect them",
+  pickSecondHint: "now pick a second skill",
+};
+
+/** Copy for the Skill City section (components/sections/SkillCitySection.tsx), which uses `stringNodes` as its buildings. */
+export const skillCityCopy: SkillCityCopy = {
+  kicker: "// skill city",
+  heading: "Every skill connects when you build together.",
+  buildingHint: "scroll to build the city",
+  builtHint: "city online. pick a skill to trace its link",
+};
 
 export const pillarSections: PillarSectionItem[] = [
   {
@@ -98,6 +120,15 @@ export const pillarSections: PillarSectionItem[] = [
     highlights: ["Founded 2024", "GTBIT, New Delhi", "9 Active Domains", "Student-Led Chapter"],
   },
 ];
+
+/** Header copy for the Builder Card Packs section (components/sections/CardPacksSection.tsx), which renders `razorpayPillars` as packs. */
+export const cardPacksCopy: CardPacksCopy = {
+  kicker: "All 9 GTBIT Domains & Culture",
+  headingLead: "The all-in-one",
+  headingAccent: "builder collective",
+  headingTail: "you’ve been looking for.",
+  jumpLabel: "With Geek Room, you can:",
+};
 
 export const razorpayPillars: RazorpayPillarItem[] = [
   {
@@ -334,6 +365,19 @@ export const razorpayPillars: RazorpayPillarItem[] = [
   },
 ];
 
+/** Copy for the Squad Forge section (components/sections/SquadForgeSection.tsx), which renders `domainShowcases`. */
+export const squadForgeCopy: SquadForgeCopy = {
+  kicker: "All 9 GTBIT Domains",
+  heading: "See Geek Room at work.",
+  subheading: "Four squads building across code, AI, design, and campus stage.",
+  teamsCtaLabel: "Explore teams & leads",
+  teamsCtaHref: "/teams",
+  joinCtaLabel: "Join Track",
+  joinCtaHref: "/join",
+  moreCtaLabel: "Read more",
+  moreCtaHref: "/teams",
+};
+
 export const domainShowcases: DomainShowcaseGroup[] = [
   {
     id: "web-dsa",
@@ -474,3 +518,16 @@ export const goDeeperCards: GoDeeperCard[] = [
     linkLabel: "Get Started",
   },
 ];
+
+/** Copy for the closing Proof Forge section (components/sections/ProofForgeSection.tsx). */
+export const proofForgeCopy: ProofForgeCopy = {
+  kicker: "The Room Is Open",
+  lead: "Show up curious.",
+  accent: "Leave with proof.",
+  curiousLabel: "curious",
+  proofLabel: "proof",
+  joinCtaLabel: "Join Geek Room",
+  joinCtaHref: "/join",
+  teamsCtaLabel: "Explore Teams",
+  teamsCtaHref: "/teams",
+};

@@ -1,9 +1,19 @@
 /**
  * Geek Room — Join Page (/join)
- * MILESTONE STATUS: Stub — full implementation is Milestone 2.
+ *
+ * Redesigned 2026-12-06 in the clean 3D style of /archive and /projects:
+ * - Sits on the homepage's `.gr-pcb` surface inside the
+ *   `max-w-7xl border-x border-white/60` frame.
+ * - Hero: pixel-font heading + one CTA beside the three.js Join Hero
+ *   (components/features/JoinHero.tsx): a large glossy Geek Room logo you
+ *   can drag to spin. (Replaced the JoinPath doorway/portal the same day.)
+ * - "How to join" as a clean numbered row, "Who can join?" cards,
+ *   community links and the interest-form status.
+ * - All text lives in lib/data/join.ts (moved out of this file).
  *
  * CONTENT STATUS:
- * - Social links are PLACEHOLDER (see lib/data/config.ts)
+ * - Social links are PLACEHOLDER (see lib/data/config.ts); "#" links render
+ *   as disabled "coming soon" chips.
  * - No form backend is configured — submission is disabled.
  *   Integrate a verified form service (e.g. Formspree, Resend)
  *   before enabling the interest form.
@@ -12,7 +22,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, MessageSquare, Camera, Globe, GitBranch } from "lucide-react";
+import JoinHero from "@/components/features/JoinHero";
+import { MistralSlideButton } from "@/components/ui/MistralUI";
 import { socialLinks } from "@/lib/data/config";
+import { joinCopy as copy } from "@/lib/data/join";
 
 export const metadata: Metadata = {
   title: "Join Geek Room",
@@ -20,7 +33,7 @@ export const metadata: Metadata = {
     "Join Geek Room — a college technology society open to all students, regardless of experience level.",
 };
 
-const iconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+const iconMap: Record<string, React.ComponentType<{ size?: number; className?: string; "aria-hidden"?: boolean }>> = {
   MessageSquare,
   Camera,
   Globe,
@@ -29,183 +42,130 @@ const iconMap: Record<string, React.ComponentType<{ size?: number; className?: s
 
 export default function JoinPage() {
   return (
-    <div className="section-padding">
-      <div className="container-gr max-w-3xl">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1 text-sm text-[var(--color-gr-subtle)] hover:text-[var(--color-gr-accent)] transition-colors mb-8"
-        >
-          <ArrowLeft size={14} /> Home
-        </Link>
-
-        <p className="text-xs font-mono font-semibold uppercase tracking-widest text-[var(--color-gr-accent)] mb-2">
-          Be part of it
-        </p>
-        <h1 className="text-headline font-bold text-[var(--color-gr-white)] mb-4">
-          Join Geek Room
-        </h1>
-        <p className="text-[var(--color-gr-subtle)] max-w-xl mb-12 text-lg">
-          Geek Room is open to every student who&apos;s curious about technology.
-          You don&apos;t need to be an expert — just willing to explore and contribute.
-        </p>
-
-        {/* Who can join */}
-        <section aria-labelledby="who-heading" className="mb-12">
-          <h2
-            id="who-heading"
-            className="text-lg font-semibold text-[var(--color-gr-offwhite)] mb-4"
+    <div className="relative flex-1 overflow-x-clip px-3 sm:px-6">
+      <div className="gr-pcb mx-auto w-full max-w-7xl border-x border-white/60">
+        <div className="mx-auto max-w-[1220px] px-5 pt-8 pb-16 sm:px-8 sm:pt-10 sm:pb-24 lg:px-10">
+          <Link
+            href="/"
+            className="inline-flex min-h-9 items-center gap-1 font-pixel text-xs tracking-wider text-[var(--m-text-muted)] uppercase transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--m-teal-bright)]"
           >
-            Who can join?
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {[
-              {
-                label: "Beginners",
-                desc: "If you've written your first line of code — or are about to — you belong here.",
-              },
-              {
-                label: "Builders",
-                desc: "If you have projects you want to work on with people who get it.",
-              },
-              {
-                label: "Explorers",
-                desc: "If you're not sure what to focus on yet and want to try different things.",
-              },
-            ].map((card) => (
-              <div
-                key={card.label}
-                className="p-5 rounded-xl border border-[var(--color-gr-border)] bg-[var(--color-gr-surface)]"
-              >
-                <p className="font-semibold text-[var(--color-gr-accent)] mb-2">
-                  {card.label}
-                </p>
-                <p className="text-sm text-[var(--color-gr-subtle)]">
-                  {card.desc}
-                </p>
+            <ArrowLeft size={14} aria-hidden="true" /> {copy.backLabel}
+          </Link>
+
+          {/* Hero: heading + CTA beside the 3D logo */}
+          <header className="grid grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_1.15fr] lg:gap-6">
+            <div className="pt-4 lg:pt-0">
+              <p className="font-pixel text-xs tracking-wider text-[var(--m-red)] uppercase sm:text-sm">{copy.kicker}</p>
+              <h1 className="mt-2 font-pixel text-[2.5rem] leading-[1.05] text-white sm:text-6xl lg:text-[4.25rem]">
+                {copy.heading}
+              </h1>
+              <p className="mt-5 max-w-md text-base leading-relaxed text-[var(--m-text-muted)] sm:text-lg">{copy.intro}</p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <MistralSlideButton href={copy.heroCtaHref} label={copy.heroCtaLabel} variant="invert" />
+                <MistralSlideButton href={copy.teamsCtaHref} label={copy.teamsCtaLabel} variant="outline" />
               </div>
-            ))}
-          </div>
-        </section>
+            </div>
+            <JoinHero spinHint={copy.spinHint} />
+          </header>
 
-        {/* How to join */}
-        <section aria-labelledby="how-heading" className="mb-12">
-          <h2
-            id="how-heading"
-            className="text-lg font-semibold text-[var(--color-gr-offwhite)] mb-4"
-          >
-            How to join
-          </h2>
-          <div className="space-y-4">
-            {[
-              {
-                step: "01",
-                title: "Join our community channels",
-                desc: "Connect via Discord or Instagram to get started and stay updated.",
-              },
-              {
-                step: "02",
-                title: "Explore the teams",
-                desc: "Browse our active teams and find one that matches your interests.",
-              },
-              {
-                step: "03",
-                title: "Attend an event or session",
-                desc: "Join a workshop, hackathon, or weekly session to meet the community.",
-              },
-              {
-                step: "04",
-                title: "Start building",
-                desc: "Contribute to a project, participate in challenges, or propose something new.",
-              },
-            ].map((item) => (
-              <div
-                key={item.step}
-                className="flex gap-5 p-5 rounded-xl border border-[var(--color-gr-border)] bg-[var(--color-gr-surface)]"
-              >
-                <span className="flex-shrink-0 font-mono text-2xl font-bold text-[var(--color-gr-border-2)]">
-                  {item.step}
-                </span>
-                <div>
-                  <p className="font-semibold text-[var(--color-gr-offwhite)]">
-                    {item.title}
-                  </p>
-                  <p className="mt-1 text-sm text-[var(--color-gr-subtle)]">
-                    {item.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Community links */}
-        <section aria-labelledby="community-heading" className="mb-12">
-          <h2
-            id="community-heading"
-            className="text-lg font-semibold text-[var(--color-gr-offwhite)] mb-4"
-          >
-            Find us
-          </h2>
-          <div className="flex flex-wrap gap-3">
-            {socialLinks.map((link) => {
-              const Icon = iconMap[link.icon];
-              const isPlaceholder = link.url === "#";
-              return (
-                <a
-                  key={link.platform}
-                  href={isPlaceholder ? undefined : link.url}
-                  target={isPlaceholder ? undefined : "_blank"}
-                  rel="noopener noreferrer"
-                  aria-label={`Geek Room on ${link.platform}${isPlaceholder ? " (link not yet available)" : ""}`}
-                  aria-disabled={isPlaceholder}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded border text-sm font-medium transition-colors ${
-                    isPlaceholder
-                      ? "border-[var(--color-gr-border)] text-[var(--color-gr-muted)] cursor-not-allowed"
-                      : "border-[var(--color-gr-border-2)] text-[var(--color-gr-subtle)] hover:text-[var(--color-gr-accent)] hover:border-[var(--color-gr-accent)]"
-                  }`}
-                >
-                  {Icon && <Icon size={16} />}
-                  {link.platform}
-                  {isPlaceholder && (
-                    <span className="text-xs font-mono text-[var(--color-gr-muted)]">
-                      (coming soon)
+          {/* How to join — numbered row */}
+          <section aria-labelledby="how-heading" className="mt-14 sm:mt-20">
+            <h2 id="how-heading" className="font-pixel text-2xl text-white sm:text-[1.75rem]">
+              {copy.stepsHeading}
+            </h2>
+            <ol className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+              {copy.steps.map((step, i) => (
+                <li key={step.title} className="relative">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-11 shrink-0 items-center justify-center border border-[var(--m-teal-bright)] bg-[var(--m-bg-secondary)] font-pixel text-base text-[var(--m-teal-bright)]">
+                      {String(i + 1).padStart(2, "0")}
                     </span>
-                  )}
-                </a>
-              );
-            })}
-          </div>
-        </section>
+                    {i < copy.steps.length - 1 && (
+                      <span aria-hidden="true" className="hidden h-px flex-1 bg-gradient-to-r from-[var(--m-teal-bright)] to-[var(--m-border-strong)] lg:block" />
+                    )}
+                  </div>
+                  <h3 className="mt-4 font-pixel text-base text-white">{step.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--m-text-muted)]">{step.description}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-        {/* Interest form — pending backend integration */}
-        <section
-          aria-labelledby="form-heading"
-          className="p-6 rounded-xl border border-dashed border-[var(--color-gr-border)] bg-[var(--color-gr-surface)]"
-        >
-          <h2
-            id="form-heading"
-            className="text-lg font-semibold text-[var(--color-gr-offwhite)] mb-2"
-          >
-            Interest Form
-          </h2>
-          <p className="text-sm text-[var(--color-gr-subtle)] mb-4">
-            An interest form for registering your details and preferred team
-            will be available here once the submission endpoint is configured.
-          </p>
-          <p className="text-xs font-mono text-[var(--color-gr-muted)] bg-[var(--color-gr-surface-2)] px-3 py-2 rounded border border-[var(--color-gr-border)] inline-block">
-            STATUS: Pending form integration — see docs/CONTENT_STATUS.md
-          </p>
-          <p className="mt-4 text-sm text-[var(--color-gr-subtle)]">
-            In the meantime, reach out directly through{" "}
-            <Link
-              href="/join#community-heading"
-              className="text-[var(--color-gr-accent)] hover:underline"
-            >
-              our community channels
-            </Link>
-            .
-          </p>
-        </section>
+          {/* Who can join */}
+          <section aria-labelledby="who-heading" className="mt-16 sm:mt-20">
+            <h2 id="who-heading" className="font-pixel text-2xl text-white sm:text-[1.75rem]">
+              {copy.audienceHeading}
+            </h2>
+            <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {copy.audiences.map((a) => (
+                <li key={a.label} className="border border-[var(--m-border-strong)] bg-[var(--m-bg-secondary)] p-5">
+                  <h3 className="font-pixel text-lg text-[var(--m-teal-bright)]">{a.label}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--m-text-muted)]">{a.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Find us + interest form */}
+          <div className="mt-16 grid grid-cols-1 gap-4 sm:mt-20 lg:grid-cols-2">
+            <section id="community" aria-labelledby="community-heading" className="scroll-mt-28 border border-[var(--m-border-strong)] p-5 sm:p-6">
+              <h2 id="community-heading" className="scroll-mt-28 font-pixel text-2xl text-white">
+                {copy.findUsHeading}
+              </h2>
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {socialLinks.map((link) => {
+                  const Icon = iconMap[link.icon];
+                  const isPlaceholder = link.url === "#";
+                  return (
+                    <li key={link.platform}>
+                      {isPlaceholder ? (
+                        <span
+                          aria-label={`Geek Room on ${link.platform} (link not yet available)`}
+                          className="inline-flex min-h-10 cursor-not-allowed items-center gap-2 border border-[var(--m-border)] px-3 font-mono text-xs text-[var(--m-text-muted)]"
+                        >
+                          {Icon && <Icon size={15} aria-hidden />}
+                          {link.platform}
+                          <span className="text-[10px] tracking-wider uppercase opacity-80">· {copy.comingSoonLabel}</span>
+                        </span>
+                      ) : (
+                        <a
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Geek Room on ${link.platform}`}
+                          className="inline-flex min-h-10 items-center gap-2 border border-[var(--m-border-strong)] px-3 font-mono text-xs text-white transition-colors hover:border-[var(--m-teal-bright)] hover:text-[var(--m-teal-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--m-teal-bright)]"
+                        >
+                          {Icon && <Icon size={15} aria-hidden />}
+                          {link.platform}
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+
+            <section aria-labelledby="form-heading" className="border border-dashed border-[var(--m-border-strong)] p-5 sm:p-6">
+              <h2 id="form-heading" className="font-pixel text-2xl text-white">
+                {copy.formHeading}
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--m-text-muted)]">{copy.formBody}</p>
+              <p className="mt-4 inline-block border border-[var(--m-border)] px-3 py-1.5 font-mono text-xs text-[var(--m-yellow)]">
+                {copy.formStatus}
+              </p>
+              <p className="mt-4 text-sm text-[var(--m-text-muted)]">
+                {copy.formFallbackLead}{" "}
+                <Link
+                  href="#community"
+                  className="text-white underline decoration-[var(--m-teal-bright)] underline-offset-4 transition-colors hover:text-[var(--m-teal-bright)]"
+                >
+                  {copy.formFallbackLink}
+                </Link>
+                .
+              </p>
+            </section>
+          </div>
+        </div>
       </div>
     </div>
   );
