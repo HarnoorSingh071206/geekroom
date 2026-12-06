@@ -12,6 +12,9 @@
  * Inside every section, cards align cleanly in inline 4-column rows and alternate
  * portrait container shapes: even column = oval (`rounded-full`), odd column =
  * softly rounded square (`rounded-[24%]`).
+ *
+ * Above the grid, `TeamOrbit` renders the same roster as a scroll-driven 3D
+ * org chart; clicking a bust there opens the same intro dialog.
  */
 
 import { useMemo, useState } from "react";
@@ -19,6 +22,7 @@ import Image from "next/image";
 import { UserRound } from "lucide-react";
 import { isPlaceholderText } from "@/lib/utils/team";
 import TeamMemberDialog from "@/components/features/TeamMemberDialog";
+import TeamOrbit from "@/components/features/TeamOrbit";
 import type { TeamMember, TeamRoleCategory } from "@/lib/types";
 
 type FilterValue = "all" | TeamRoleCategory;
@@ -135,7 +139,7 @@ function RosterSection({
           <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-gr-accent-2)] shrink-0">
             {indexLabel}
           </span>
-          <h2 className="font-sans text-lg sm:text-2xl font-bold tracking-tight text-white">
+          <h2 className="font-pixel text-lg sm:text-2xl text-white">
             {title}
           </h2>
         </div>
@@ -187,6 +191,9 @@ export default function TeamMemberGrid({
 
   return (
     <>
+      {/* 3D org chart (decorative for assistive tech; the grid below is the accessible list) */}
+      <TeamOrbit members={members} onSelect={setSelected} />
+
       {/* Minimal Filter Tabs (All Members · President & VP · Leads · Co-Leads) */}
       <div
         role="tablist"

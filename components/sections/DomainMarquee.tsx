@@ -60,7 +60,7 @@ export default function DomainMarquee() {
   return (
     <section
       aria-label="Geek Room domains strip"
-      className="relative z-10 w-full overflow-x-clip py-4 bg-black select-none touch-pan-y"
+      className="relative z-10 w-full overflow-x-clip px-3 sm:px-6 bg-black select-none touch-pan-y"
       onMouseEnter={() => {
         stateRef.current.isHover = true;
       }}
@@ -84,6 +84,8 @@ export default function DomainMarquee() {
         stateRef.current.isDragging = false;
       }}
     >
+      {/* max-w-7xl frame continuing the hero's border-white/60 side rails */}
+      <div className="mx-auto w-full max-w-7xl overflow-x-clip border-x border-white/60 py-4">
       <div
         ref={trackRef}
         className="flex w-max cursor-grab active:cursor-grabbing will-change-transform"
@@ -131,6 +133,7 @@ export default function DomainMarquee() {
             </div>
           </div>
         ))}
+      </div>
       </div>
     </section>
   );

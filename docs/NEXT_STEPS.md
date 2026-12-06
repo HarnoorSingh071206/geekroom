@@ -1,6 +1,6 @@
 # Geek Room — Next Steps
 
-> **Last updated:** 2026-11-28 | **Current Milestone:** 1 — Visual Foundation (Homepage Architecture + Razorpay Scroll-Stacking Pillars)
+> **Last updated:** 2026-12-06 | **Current Milestone:** 1 — Visual Foundation (Homepage Architecture + Razorpay Scroll-Stacking Pillars)
 
 ---
 
@@ -9,8 +9,8 @@
 **Homepage Razorpay-style scroll-stacking pillars redesign is implemented and verified.**
 - `npx tsc --noEmit`: 0 errors
 - `npm run lint`: 0 errors, 0 warnings
-- Preserved: `LogoScene` (3D `<GR/>` blinking eyes + revolving laptop/trophy/can, rendered in `LogoShowcaseSection` above `Footer`), `HeroCanvas`, floating frosted capsule `Navigation`, and `ChinkuRobot` (Striker GR-7).
-- Homepage sections (`app/page.tsx`): `HeroSection` (Mistral architectural rails, geometric corner animations, centered headline with red `GTBIT` + launch bar) → `DomainMarquee` (monochrome grey marquee tiles that jump and light up in color on hover) → `StringsSection` (interactive 2D physics SVG string node graph) → `StickyPillarsSection` (Razorpay-style sticky tab bar + scroll-linked stacking pillar cards with large bold typography across Technical Domains, Non-Tech & Creative, Workshops & Shipping, and GTBIT Est. 2024) → `DomainShowcaseAccordion` (Razorpay Agentic Suite-style wireframe/dashed lines with smooth bottom dissolve + alternating staggered frosted cards across all 9 GTBIT domains) → `LogoShowcaseSection` (`.mistral-shell`-framed radial stage bridging smoothly from `DomainShowcaseAccordion` with the 3D `<GR/>` emblem above `Footer`) → `Footer` (compact open footer + `GEEKROOM GTBIT`).
+- Preserved: `LogoScene` (3D `<GR/>` blinking eyes + revolving laptop/trophy/can, rendered in `LogoShowcaseSection` above `Footer`), `HeroCanvas`, floating frosted capsule `Navigation`. The `ChinkuRobot` (Striker GR-7) mascot was replaced on 2026-12-05 by the global `PixelCore` voxel scroll companion and the `PixelSnake` bottom scroll strip; since 2026-12-06 it is back on `/events` only (`mascotRoutes` in `lib/data/config.ts`), where the snake and PixelCore hide.
+- Homepage sections (`app/page.tsx`, updated 2026-12-05): `HeroSection` (Pixel Workshop) → `SkillCitySection` (three.js pixel city, cleaned: spoke bridges only + legend chips) → `CardGalaxySection` (three.js holographic card galaxy of the 4 pillars / 17 cards) → `SquadForgeSection` (three.js voxel squad icons + typing squad terminal) → `ProofForgeSection` (three.js "?" → "✓" closing CTA) → `Footer`. `/teams` now opens with the three.js `TeamOrbit` org chart above the roster grid. `/archive` (2026-12-06) is the three.js `CommitTunnel` — kept deliberately simple after the user found a first version cluttered; `ArchiveTimeline` is kept on disk, unrendered. `/projects` (three.js `ProjectBench`), `/join` (three.js `JoinHero` drag-to-spin logo, content in `lib/data/join.ts`; the earlier `JoinPath` portal was deleted) and `/events` (three.js `EventTickets` + the football mascot) were redesigned the same day, so every page is now on the framed layout. Events data is still all PLACEHOLDER. The `/join` interest form still needs a verified form backend. Replaced sections (`StickyPillarsSection`, `DomainShowcaseAccordion`, `LogoShowcaseSection`, `SkillCircuitSection`, `StringsSection`) are kept on disk, unrendered — delete only with user approval. Manual check still needed on real devices (GPU performance of five WebGL canvases on one page, touch, reduced motion).
 
 **Recent Completed Work:**
 - Contrast and background overshadowing overhaul:

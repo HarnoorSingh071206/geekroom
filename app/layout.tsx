@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Pixelify_Sans } from "next/font/google";
 import "./globals.css";
 import Navigation from "@/components/layout/Navigation";
 import Footer from "@/components/layout/Footer";
+import PixelCore from "@/components/animations/PixelCore";
+import PixelSnake from "@/components/animations/PixelSnake";
 import ChinkuRobot from "@/components/animations/ChinkuRobot";
 
 const geistSans = Geist({
@@ -13,6 +15,13 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Pixel display face — used by the header navigation (see docs/DESIGN_SYSTEM.md)
+const pixelifySans = Pixelify_Sans({
+  variable: "--font-pixelify-sans",
   subsets: ["latin"],
   display: "swap",
 });
@@ -70,7 +79,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${pixelifySans.variable}`}
     >
       <body className="min-h-screen flex flex-col antialiased">
         <Navigation />
@@ -84,7 +93,10 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <PixelSnake />
+        {/* Football mascot: only on `mascotRoutes`; outside <main> so the footer can't cover it */}
         <ChinkuRobot />
+        <PixelCore />
       </body>
     </html>
   );

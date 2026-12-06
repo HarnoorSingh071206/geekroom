@@ -9,6 +9,11 @@
  *   colored matte backdrops covering President, Domain Leads, and Co-Leads
  * - Clickable cards opening a modal for each member's full intro & social links
  * - Bottom Join CTA paired with the sweeping geometric ribbon accent
+ * - Team Orbit (components/features/TeamOrbit.tsx, three.js): a scroll-driven
+ *   3D org chart between the header and the grid (rendered by TeamMemberGrid)
+ * - Header uses the site's pixel display font (matches the redesigned homepage)
+ * - Page sits on the homepage's `.gr-pcb` surface inside the `max-w-7xl
+ *   border-x border-white/60` frame (was plain `bg-black`, 2026-12-05)
  *
  * CONTENT STATUS:
  * Member names, portraits (`avatarUrl`), and intros are structured placeholders
@@ -28,15 +33,17 @@ export const metadata: Metadata = {
 
 export default function TeamsPage() {
   return (
-    <div className="relative flex-1 overflow-x-clip bg-black">
+    <div className="relative flex-1 overflow-x-clip px-3 sm:px-6">
+      {/* Same gridded surface + white-railed frame as the homepage sections */}
+      <div className="gr-pcb mx-auto w-full max-w-7xl border-x border-white/60">
       <div className="mx-auto max-w-[1220px] px-5 sm:px-8 lg:px-10 pt-10 sm:pt-14 pb-12">
         {/* Top Split Editorial Header */}
         <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div>
-            <p className="font-sans text-sm font-semibold tracking-wide text-[var(--color-gr-accent-2)]">
+            <p className="font-pixel text-xs tracking-wider text-[var(--m-red)] uppercase sm:text-sm">
               Meet Our Team:
             </p>
-            <h1 className="mt-2 font-sans text-[2rem] sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight leading-[1.1] text-white">
+            <h1 className="mt-2 font-pixel text-[2rem] sm:text-5xl lg:text-[3.25rem] leading-[1.1] text-white">
               Bringing Passion and
               <br />
               Expertise Together
@@ -55,7 +62,7 @@ export default function TeamsPage() {
 
         {/* Bottom CTA ("Interested in joining our team?") */}
         <div className="relative z-10 mt-20 sm:mt-24 pb-4">
-          <h2 className="font-sans text-2xl sm:text-[1.75rem] font-bold tracking-tight text-white">
+          <h2 className="font-pixel text-2xl sm:text-[1.75rem] text-white">
             Interested in joining our dynamic team?
           </h2>
           <p className="mt-2 text-base text-[var(--m-text-muted)]">
@@ -98,6 +105,7 @@ export default function TeamsPage() {
             opacity="0.88"
           />
         </svg>
+      </div>
       </div>
     </div>
   );

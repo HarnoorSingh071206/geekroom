@@ -12,7 +12,7 @@ import { ArrowUp } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 mt-auto overflow-hidden border-t border-[var(--m-border)] bg-black text-[var(--m-text-primary)]">
+    <footer className="relative z-10 mt-auto overflow-hidden border-t border-[var(--m-border)] bg-[var(--m-bg-primary)] text-[var(--m-text-primary)]">
       <div className="mistral-shell relative flex flex-col justify-between px-5 sm:px-6 md:px-10 pt-10 pb-20 sm:py-12">
         <div className="relative z-20 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <p className="font-mono text-xs md:text-sm text-[var(--m-text-muted)]">

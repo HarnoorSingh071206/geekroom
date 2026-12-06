@@ -2080,3 +2080,293 @@ Remove the `"Connected By Curiosity · Grab & Drag On Desktop"` pill badge `<div
 
 ### Changes Applied
 - Removed the `inline-flex` `"Connected By Curiosity · Grab & Drag On Desktop"` badge `<div>` above the `<h2>` heading in `components/sections/StringsSection.tsx` while keeping the `"Every skill connects when you build together across"` section header and physics strings arena intact.
+
+---
+
+## Entry 028 — 2026-12-05
+
+### Task
+Series of header + hero changes requested in one session, ending in a full hero redesign.
+
+### Changes Applied
+- **Header (`components/layout/Navigation.tsx`):** width `max-w-6xl` → `max-w-7xl`; removed rounding from the bar and mobile dropdown (`rounded-none`); border `border-white/60` in both scroll states; all nav text uses the new pixel face (`font-pixel`). Glass-on-scroll: transparent at top; after 30px scroll `bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-150` + inset highlight.
+- **Pixel font:** added Pixelify Sans via `next/font/google` in `app/layout.tsx` (`--font-pixelify-sans`) and `--font-pixel` token in `app/globals.css` `@theme`. No new npm dependency.
+- **Hero (`components/sections/HeroSection.tsx`) — full redesign ("Pixel Workshop"):**
+  - Frame `max-w-7xl`, `border-x border-white/60`, starts at the very top and shares the header's side padding so its rails meet the header.
+  - Removed: Mistral corner squares/diamonds, intersection dots, wireframe circle, grapple claw, anime.js hero choreography, `HeroCanvas` backdrop (file preserved, unused).
+  - Added: `components/sections/PixelWordmark.tsx` (5×7 bitmap SVG dot-matrix, paint on hover/tap), red-accented tagline with blinking cursor, existing description copy, pixel CTAs (`/join`, explore scroll), and a 9-slot domain hotbar driven by `lib/data/domains.ts` that recolours the wordmark.
+  - A status strip ("GR://GTBIT · Est. 2024 · 09 domains online") was added then removed on request.
+  - Section is now `min-h-[100svh]` (no fixed height / `overflow-hidden`) so content cannot be clipped on short phones.
+- **Domain marquee (`components/sections/DomainMarquee.tsx`):** track now sits inside a `max-w-7xl` `border-x border-white/60` frame (section `px-3 sm:px-6`, frame `overflow-x-clip` so hover lift is not clipped) continuing the hero rails.
+- **Domain marquee:** first framed inside the `max-w-7xl` `border-white/60` rails, then replaced by a new `components/sections/DomainCartridges.tsx` (cartridge rack + retro screen, CSS `.gr-scanlines`, `.gr-screen-in`, `.gr-chip-in`, `.gr-cart`), which was then removed on request. Homepage now goes Hero → StringsSection. `DomainMarquee.tsx` (with its frame change) and `DomainCartridges.tsx` are kept on disk but not rendered; their CSS remains in `globals.css`.
+- **CSS (`app/globals.css`):** new `.gr-pixel-grid`, `.gr-px`, `.gr-px-on`, `.gr-blink`, `.gr-press` + reduced-motion overrides. `.mistral-shell` left unchanged (still used by other sections).
+- **Docs:** DESIGN_SYSTEM §15 added (old hero bullet struck through), PROJECT_MAP and NEXT_STEPS hero descriptions updated.
+
+### Validation
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ Pass |
+| `npm run lint` | ✅ Pass (no errors/warnings) |
+| `npm run build` | ✅ Pass — one intermittent run failed with `SecurityFatalError: Your version of Next.js is affected by a known security vulnerability` (next 16.4.3); immediate rerun with no code changes passed |
+| Served HTML check (`next start` + curl) | ✅ Wordmark cells, 9 hotbar buttons, `font-pixel` classes present |
+| Visual browser check | ⚠️ Not done — no headless browser available in the environment; needs manual check at 375 / 768 / 1024 / 1440px |
+
+### Notes
+- Hero and header use hardcoded `border-white/60` per explicit user request (AGENTS.md §7 prefers tokens; consider a `--border-strong` token).
+- Next.js 16.4.3 reported a known vulnerability during one build — upgrade recommended.
+
+---
+
+## Entry 029 — 2026-12-05
+
+### Task
+Make the mascot's interaction more creative with a scroll-driven three.js feature.
+
+### Changes Applied
+- **`components/animations/ChinkuRobot.tsx`: "Scroll Pitch"** (no new dependencies; three.js was already installed):
+  - **Pixel turf trail:** a pooled `InstancedMesh` of 220 voxel cubes. While walking, the ball kicks up cubes that hop, bounce on the ground plane, spin and shrink away. Colours cycle through the 9 domain tokens in `lib/data/domains.ts`, resolved via `getComputedStyle`, so no hex values were added. Density scales with scroll speed, capped at 55/s; cubes are 1.6× larger on mobile.
+  - **End-of-page goal:** a new `"goal"` trick. At ≥ 98.5% scroll, on pages with a real scroll range, a voxel goal (stacked-cube frame plus a line-lattice net coloured `--m-teal-bright`) rises from the ground at the right edge. The mascot moves to the shooting spot, winds up, kicks, the ball arcs into the net, the net wobbles, and voxel confetti bursts out. The mascot says "GOAL! You reached the end", celebrates with a double hop, then says "Scroll up for a rematch". Below 94% scroll the goal sinks with the ball and the ball returns to the mascot. The visor reuses the star eyes from the jump trick. Clicks are ignored during the shot.
+  - Reduced motion: no trail or bursts, the goal appears instantly, and the ball is placed in the net.
+  - New helpers: `resolveCssColor()` and `pushQuadLattice()`. All new geometries and materials are disposed on unmount.
+- **Docs:** DESIGN_SYSTEM §16 and the PROJECT_MAP `ChinkuRobot` row.
+
+### Validation
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ Pass |
+| `npm run lint` / `eslint ChinkuRobot.tsx` | ✅ Pass |
+| `npm run build` | ✅ Pass. The first run again stopped with Next.js `SecurityFatalError` (16.4.3 known vulnerability); the rerun passed |
+| Visual browser check | ⚠️ Not done (no browser in the environment). Needs a manual check of the trail, goal placement and shot at 375 / 768 / 1440px, plus reduced motion |
+
+### Notes
+- The goal appears on every page with enough scroll, not just `/`, because the mascot is global.
+- Next.js upgrade is still recommended.
+
+---
+
+## Entry 030 — 2026-12-05
+
+### Task
+User: "i dont want that robot can u make somthing creative". Replace the Striker GR-7 mascot with a new creative scroll-driven three.js element.
+
+### Files Created
+- `components/animations/PixelCore.tsx`: global voxel companion fixed bottom-right. It morphs through pixel-font shapes with scroll progress (scatter, tumble, reassemble, colour blend), spins with scroll velocity and settles back, tilts toward a mouse cursor, and bursts and rebuilds on click/Enter/Space. A pixel caption shows the stage label and scroll %. Reduced motion is respected, and the widget hides itself if WebGL is unavailable.
+- `lib/data/pixelFont.ts`: the 5×7 bitmap font, moved out of `PixelWordmark.tsx` so both components share it. Added glyphs `< > / { } _`.
+- `lib/data/pixelCore.ts`: stage list (`>_ boot`, `</> build`, `{} debug`, `GR geek room`) with colour tokens.
+- `lib/utils/cssColor.ts`: `resolveCssColor()` turns CSS tokens into `THREE.Color`. Extracted from `ChinkuRobot.tsx`, which now imports it.
+
+### Files Modified
+- `app/layout.tsx`: renders `<PixelCore />` instead of `<ChinkuRobot />`.
+- `components/sections/PixelWordmark.tsx`: imports `GLYPHS`/`GLYPH_ROWS` from `lib/data/pixelFont.ts`; output is unchanged.
+- `lib/types/index.ts`: new `PixelCoreStage` type.
+- `app/page.tsx`: header comment only.
+- Docs: DESIGN_SYSTEM §17 (§16 marked superseded), PROJECT_MAP, NEXT_STEPS.
+
+### Not Deleted
+- `components/animations/ChinkuRobot.tsx`, including the Entry 029 "Scroll Pitch" work, is kept on disk but not rendered. Delete it only after the user confirms.
+
+### Validation
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ Pass |
+| `npm run lint` | ✅ Pass |
+| `npm run build` | ✅ Pass. The first run hit the Next.js 16.4.3 `SecurityFatalError` again; the rerun passed |
+| Served HTML (`next start` + curl) | ✅ PixelCore button and caption present |
+| Visual browser check | ⚠️ Not done (no browser in the environment). Needs a manual check of the morph, spin, burst and caption at 375 / 768 / 1440px, plus reduced motion |
+
+---
+
+## Entry 031 — 2026-12-05
+
+### Task
+User wanted something that travels across the screen with scroll, like the old mascot dribbling the ball, but without a football, and asked to keep PixelCore as well.
+
+### Changes Applied
+- **New `components/animations/PixelSnake.tsx`:** a global three.js strip fixed to the bottom of the viewport. A voxel snake slithers left → right with page progress and follows its own trail when the visitor scrolls up. It eats one pixel per domain (`lib/data/domains.ts` colours) and grows 3 segments in that colour per pixel; scrolling back reverses this. At ≥ 98.5% on scrollable pages the body curls head-first into `GR` pixel letters and the head faces the visitor. The tongue flicks when idle. It's decorative (`aria-hidden`, no pointer events), keeps the right end clear for PixelCore, respects reduced motion, and hides itself without WebGL.
+- **`app/layout.tsx`:** renders `<PixelSnake />` before `<PixelCore />` (both kept).
+- **Docs:** DESIGN_SYSTEM §18, PROJECT_MAP, NEXT_STEPS.
+
+### Validation
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ Pass |
+| `npm run lint` | ✅ Pass |
+| `npm run build` | ✅ Pass on the retry. The first run stopped with the Next.js 16.4.3 `SecurityFatalError` again |
+| Visual browser check | ⚠️ Not done (no browser available). Needs a manual check of the slither, eating and growth, the U-turn on scroll-up, `GR` finale placement next to PixelCore at 375 / 768 / 1440px, and reduced motion |
+
+---
+
+## Entry 032 — 2026-12-05
+
+### Task
+Redesign the "Every skill connects when you build together" section, "super creative".
+
+### Changes Applied
+- **New `components/sections/SkillCircuitSection.tsx`:** a pixel circuit board. The 11 existing `stringNodes` skills are IC chips wired by chamfered SVG PCB traces to a central `GR` core.
+  - Desktop (≥ lg): a 260vh section with a sticky stage. Scrolling draws each trace outward (shortest first), lights its chip in its accent, and counts the core up from `POWER 00/11` to `LINKED`. Current keeps flowing along lit traces.
+  - Clicking or tapping two chips connects them: their traces brighten, the rest dims, and an `aria-live` readout names the pair.
+  - Below lg: a vertical bus with alternating chips that light as a centre line fills during scroll.
+  - Reduced motion: renders fully powered with no flowing current.
+- **`app/page.tsx`:** renders `SkillCircuitSection` in place of `StringsSection`. `StringsSection.tsx` is kept on disk but not rendered.
+- **Data/types:** `skillCircuitCopy` in `lib/data/mistralHome.ts` and a `SkillCircuitCopy` type. The heading is now "Every skill connects when you build together." (the old copy ended with a dangling "across").
+- **CSS (`app/globals.css`):** `.gr-pcb`, `.gr-ic` (pins, lit, active and dim states), `.gr-led`, `.gr-trace-group`/`-draw`/`-flow`, keyframes, and reduced-motion overrides.
+- **Docs:** DESIGN_SYSTEM §19, PROJECT_MAP, NEXT_STEPS.
+
+### Validation
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ Pass |
+| `npm run lint` | ✅ Pass |
+| `npm run build` | ✅ Pass on the retry. The first run stopped with the Next.js 16.4.3 `SecurityFatalError` again |
+| Served HTML (`next start` + curl) | ✅ Heading, 11 trace groups, 22 chips + 2 cores present |
+| Visual browser check | ⚠️ Not done (no browser available). Needs a manual check of chip spacing at 1024–1280px wide and short (~768px tall) laptop screens, trace alignment with the chips, sticky power-up feel, the mobile bus, and reduced motion |
+
+---
+
+## Entry 033 — 2026-12-05
+
+### Task
+User reported the Skill Circuit section "feels stuck" with no animation.
+
+### Root Cause (found by testing in headless Chrome)
+- The scroll logic was working; the counter advanced correctly. The real bug was layout. `.gr-ic` in `app/globals.css` set `position: relative`, and because that CSS is unlayered it overrode Tailwind's layered `absolute` utility. Every desktop chip stayed in normal flow, so the chips stacked diagonally down the board, one covered the GR core, and two were pushed off the bottom. The board looked broken.
+- The pinned stretch was also long (260vh), and nothing happened until the section was fully pinned.
+
+### Fixes
+- Removed `position` from `.gr-ic` (with a comment explaining why). The mobile core got an explicit `relative` class.
+- Power now starts as the section scrolls into view (top at 45% of the viewport) and finishes at 75% of the sticky travel. The section is shorter: `260vh` → `220vh`.
+- New two-level chip layout for the top and bottom rows, with rerouted traces that don't cross and new decorative traces. The five top chips had been touching at 1440px and overlapping at 1280×720.
+- Chips scale with the board via container-query units; the `U01` labels only show when the board is ≥ 1000px wide.
+- Mobile chips now glow in their own accent; the chip's default `--chip-accent` had been overriding the colour inherited from the row.
+
+### Validation
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` / `npm run lint` | ✅ Pass |
+| `npm run build` | ✅ Pass on the retry (Next.js 16.4.3 `SecurityFatalError` on the first run again) |
+| Headless Chrome (playwright-core in the scratchpad, system Chrome) | ✅ 1440×900 and 1280×720: power goes 00 → 07 → LINKED while scrolling, 0 chip overlaps. 390×844: bus lights progressively, 0 overlaps, accent colours correct. Clicking two chips links them and the readout names the pair. Screenshots reviewed |
+| Not tested | Real touch devices, tablet widths 768–1023px, reduced-motion mode |
+
+---
+
+## Entry 034 — 2026-12-05
+
+### Task
+User wanted the "Every skill connects" section to be more creative than the circuit board.
+
+### Changes Applied
+- **New `components/sections/SkillCitySection.tsx`:** a scroll-built 3D pixel city (three.js), described in DESIGN_SYSTEM §20.
+- **`app/page.tsx`:** renders `SkillCitySection`. `SkillCircuitSection.tsx` is kept on disk but not rendered.
+- **Data/types:** `skillCityCopy` in `lib/data/mistralHome.ts` and a `SkillCityCopy` type.
+- **Docs:** DESIGN_SYSTEM §20, PROJECT_MAP, NEXT_STEPS.
+
+### Validation
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` / eslint | ✅ Pass |
+| `npm run build` | ✅ Pass on the retry (Next.js `SecurityFatalError` on the first run again) |
+| Headless Chrome (SwiftShader WebGL) | ✅ 1440×900, 1280×720 and 390×844: HUD goes 01 → 08 → ONLINE while scrolling; city, bridges, pulses and GR sign render. Label click and touch tap select a building and the readout lists its links. Phone labels no longer overlap. Screenshots reviewed |
+| Not tested | Real GPU and device performance, reduced-motion mode, the WebGL-failure fallback |
+
+---
+
+## Entry 035 — 2026-12-05
+
+**Task:** User asked (several messages in one session) for "super creative", three.js-driven redesigns of: the "All 9 GTBIT Domains & Culture" pillars section, the "See Geek Room at work" section, the "Show up curious. Leave with proof." section and the `/teams` page, plus to make Skill City "a little clean".
+
+**Implemented:**
+- `components/sections/CardPacksSection.tsx` (new): CSS-3D Builder Card Packs (packs open on scroll into holographic cards). First version of the pillars redesign; after the user asked for "something advanced with 3D", it became the no-WebGL fallback of:
+- `components/sections/CardGalaxySection.tsx` (new, homepage section 03): three.js Card Galaxy. 17 canvas-textured cards (pixel font) with an additive holographic shader, deck → hand/carousel flights per pillar across a 420vh sticky stage, hover tilt + glare, click to focus, Creative filter tabs, collected HUD, jump tabs, sr-only content mirror.
+- `components/sections/SkillCitySection.tsx`: cleanup — removed ring bridges, floating labels only for the focused tower, new legend chip row (click to select, hover/focus to preview), readout now `skill ⇄ GR core`; `skillCityCopy.builtHint` updated.
+- `components/sections/SquadForgeSection.tsx` (new, section 04, replaces `DomainShowcaseAccordion`): voxel sculpture forged from each squad's pixel icon, blast/re-form between squads, typing squad terminal with domains, skill chips and CTAs, progress rail.
+- `components/sections/ProofForgeSection.tsx` (new, section 05, replaces `LogoShowcaseSection`): voxel "?" → glowing "✓", burst, cursor repel, curious → proof meter, CTAs.
+- `components/features/TeamOrbit.tsx` (new) rendered by `TeamMemberGrid` on `/teams`; `/teams` header switched to the pixel font.
+- Data/types: `cardPacksCopy`, `squadForgeCopy`, `proofForgeCopy` (`lib/data/mistralHome.ts`) with `CardPacksCopy`, `SquadForgeCopy`, `ProofForgeCopy` types; `lib/data/squadVoxels.ts` (mirrors PixelIcon rects); `?` and `✓` glyphs in `lib/data/pixelFont.ts`; `VISUAL_ICON_MAP` exported from `PillarCardVisual.tsx`.
+- CSS (`app/globals.css`): `.gr-pack*`, `.gr-hand`, `.gr-card*`, `.gr-sheen` (CardPacks), `.gr-chip-in` (Squad Forge), all with reduced-motion overrides.
+- No content invented: all text comes from existing data; team busts are generic and placeholder members show role + "intro coming soon".
+
+**Not rendered, kept on disk (delete only with approval):** `StickyPillarsSection`, `DomainShowcaseAccordion`, `SuiteCardVisual`, `LogoShowcaseSection`, `LogoScene`, plus earlier `SkillCircuitSection`, `StringsSection`, `ChinkuRobot`, `DomainMarquee`, `DomainCartridges`.
+
+**Verification:**
+- `npx tsc --noEmit`: pass. `npm run lint`: pass. `npm run build`: pass on retry (first attempt each time stops with the known Next.js 16.4.3 `SecurityFatalError`; upgrade still recommended).
+- Headless Chrome (SwiftShader WebGL) screenshots at 1440×900, 1280×720 and 390×844: Card Galaxy packs advance with scroll, HUD reaches `FULL SET · 17/17`, hover picks the right card, click focuses; Squad Forge types each squad's summary and morphs icons; Proof Forge shows "?" → "✓" and lights the accent copy; Skill City legend renders; Team Orbit hover labels work and click/tap opens the intro dialog (desktop + touch).
+
+**Known limitations / not verified:** real-GPU performance with several WebGL canvases on the homepage, real touch devices, tablet widths, reduced-motion and no-WebGL fallbacks were not exercised in a browser. On narrow phones the Team Orbit outer ring is slightly cropped at the sides.
+
+---
+
+## Entry 036 — 2026-12-05
+
+**Task:** User: "why bg color is not match? change the entire page" (about `/teams`).
+
+**Cause:** `/teams` used a plain `bg-black` wrapper with no frame, while the homepage sections use the `.gr-pcb` grid surface (`--m-bg-primary`) inside the `max-w-7xl border-x border-white/60` frame. `Footer` was also hard `bg-black`.
+
+**Changed:**
+- `app/teams/page.tsx`: wrapper now `px-3 sm:px-6` → `.gr-pcb mx-auto max-w-7xl border-x border-white/60` (same as homepage); bottom CTA heading in `font-pixel`.
+- `components/features/TeamMemberGrid.tsx`: roster section headings in `font-pixel`.
+- `components/layout/Footer.tsx`: `bg-black` → `bg-[var(--m-bg-primary)]` (shared, affects every page; matches the body/surface token).
+
+**Verification:** `tsc` and `lint` pass; build passes on retry (known Next.js security stop). Headless Chrome screenshots of `/teams` at 1440×900 and 390×844 show the grid surface, frame rails and footer matching the homepage.
+
+**Not changed:** `/events`, `/projects`, `/archive`, `/join` still use the plain body grid without the framed `.gr-pcb` stage.
+
+---
+
+## Entry 037 — 2026-12-06
+
+**Task:** User: "redesign [/archive] with 3d and [something] creative". Mid-task they asked for an endless-runner mini-game (a geek carrying the GR logo), then asked to remove it, then said the archive "feel[s] very cluttered, make this clean, but make this with 3d and simple".
+
+**Implemented (final state):**
+- `components/features/CommitTunnel.tsx` (new, three.js): the history as a simple 3D `git log` you scroll down. One teal branch line, a card per milestone, faint wireframe frames, fog, dashed line to an outlined HEAD card. Minimal caption: step buttons plus the active chapter's description (aria-live), and the Join CTA at HEAD. Reduced-motion and no-WebGL "still" mode. See DESIGN_SYSTEM §22.
+- `app/archive/page.tsx`: renders `CommitTunnel` inside the homepage's framed `.gr-pcb` stage. `ArchiveTimeline.tsx` is kept on disk, not rendered.
+- `lib/data/archive.ts` (new) with `archiveCopy` + `ArchiveCopy` type in `lib/types/index.ts`. UI copy only; the chapters still come from `societyStory.milestones` (mostly PLACEHOLDER, unchanged).
+- Docs: DESIGN_SYSTEM §21 table row + §22, PROJECT_MAP, NEXT_STEPS.
+
+**Built then removed in the same session (at the user's request):**
+- A first, busier tunnel (voxel ring walls, dust, data packets, side branches, HUD, terminal list), replaced by the simple version above.
+- "Run the Log", a three-lane endless runner (`LogRunner.tsx`) with a voxel runner holding the extruded GR logo. It worked in headless Chrome (desktop + touch) but was deleted, with its copy, type and Play buttons. No trace remains in the code.
+- The `.gr-blink` CSS added for the first version was removed again.
+
+**Verification:**
+- `npx tsc --noEmit`: pass. `npm run lint`: pass. `npm run build`: pass on retry (first run stops with the known Next.js 16.4.3 `SecurityFatalError`; upgrade still recommended).
+- Headless Chrome (SwiftShader WebGL) at 1440×900 and 390×844, every scroll stop (intro → 4 chapters → HEAD): cards readable, step buttons and caption follow the scroll, no console errors. Screenshots reviewed.
+
+**Not verified:** real GPU / real devices, tablet widths, reduced-motion and no-WebGL still modes in a browser, clicking a 3D card to jump.
+
+---
+
+## Entry 038 — 2026-12-06
+
+**Task:** User: "redesign /projects", then "redesign /join too", then "add crazy animation using 3js" (applied to the /join scene, which was being built at the time).
+
+**Implemented:**
+- **/projects** (`app/projects/page.tsx` rewritten): framed `.gr-pcb` page with pixel header; new `components/features/ProjectBench.tsx` (three.js arc of project cards plus dashed open-slot cards; hover lift, click scrolls to the HTML card); HTML project cards, an open-slot "Pitch a project" card and an honest Achievements empty state. Copy: `projectsCopy` in `lib/data/projects.ts` + `ProjectsPageCopy` type. No projects or achievements were invented: the one existing placeholder project is shown as-is, with "Links coming soon" because its links are null.
+- **/join** (`app/join/page.tsx` rewritten): content moved out of the page into `lib/data/join.ts` (`joinCopy`, `JoinPageCopy` / `JoinStep` / `JoinAudience` types); wording unchanged. Framed page, new `components/features/JoinPath.tsx` (steps list + three.js doorway with the extruded official logo and a lit path), "Who can join?" cards, social links (placeholder `#` links render as disabled "coming soon" chips) and the interest-form status (form still disabled: no backend).
+- **Portal animation** in JoinPath: light streaks out of the door, path pulses, and a shockwave + shard burst + logo spin on the last step. Stage edges feathered with a mask; all off under reduced motion.
+- Docs: DESIGN_SYSTEM §21 rows + §23 + §24, PROJECT_MAP, CONTENT_STATUS (join content location), NEXT_STEPS.
+
+**Verification:**
+- `npx tsc --noEmit`: pass. `npm run lint`: pass (one react-hooks/purity false positive on `performance.now()` inside an effect, avoided by seeding timestamps from the first frame). `npm run build`: pass on retry (known Next.js 16.4.3 `SecurityFatalError` on the first run).
+- Headless Chrome (SwiftShader) at 1440×900 and 390×844: /projects bench renders the project card centred between open slots, with mobile framing fixed via aspect-based camera distance; /join scene renders, steps cycle, hovering step 03 → 04 triggers the burst (screenshots of streaks, burst and soft edges reviewed). No console errors.
+
+**Not verified:** real GPU performance of the portal (360 streaks + 150 shards), real touch devices, tablet widths, reduced-motion and no-WebGL fallbacks in a browser, ProjectBench click-to-scroll.
+
+
+---
+
+## Entry 039 — 2026-12-06
+
+**Task:** User: "/join make this better, i dont like this" (picked the "Big 3D hero" option), then "/events redesign this and also add that bottom robot animation with football", then "it get hide by the footer fix it".
+
+**Implemented:**
+- **/join**: deleted `components/features/JoinPath.tsx` (doorway + portal streaks/burst). New `components/features/JoinHero.tsx`: large glossy extruded official logo, glow sprite, two halo rings, drag/swipe to spin with capped inertia, springs back to face the viewer, blinking eyes. `app/join/page.tsx` rebuilt around it: heading + "Join the community" (→ `#community`) and "Explore the teams" CTAs, numbered "How to join" row, audiences, `#community` links section, form status. `joinCopy` gained `heroCtaLabel`, `heroCtaHref`, `spinHint`; `doorLabel` removed (data + type).
+- **/events**: `app/events/page.tsx` rewritten on the framed `.gr-pcb` layout: pixel hero beside the new three.js `components/features/EventTickets.tsx` (shuffling ticket stack), date-block event cards (India time zone, so server and client agree), past events section (hidden while empty), "Want to run an event?" CTA → /join. Copy in `eventsCopy` (`lib/data/events.ts`) + `EventsPageCopy` type. No event details were invented: the two placeholder events render with their bracketed text; null registration links show "Registration opens soon".
+- **Football mascot back**: `ChinkuRobot` is mounted once in `app/layout.tsx` (outside `<main>`) and gated by the new `mascotRoutes` list in `lib/data/config.ts` (`["/events"]`). `PixelSnake` and `PixelCore` return `null` on those routes.
+- **Footer fix**: the first version rendered the robot inside the page, i.e. inside `<main>`, whose `relative z-10` stacking context put it under the footer at the end of the page. Moving it to the layout fixed it. The goal then landed on PixelCore in the bottom-right corner, hence hiding PixelCore on mascot routes.
+- Docs: DESIGN_SYSTEM §21 rows, §24 rewritten (Join Hero), new §25 (Event Tickets + mascot gating); PROJECT_MAP (routes, components, layout note); NEXT_STEPS; CONTENT_STATUS.
+
+**Verification:**
+- `npx tsc --noEmit`: pass. `npm run lint`: pass. `npm run build`: pass on retry (first run hits the known Next.js 16.4.3 `SecurityFatalError`).
+- Headless Chrome (SwiftShader) at 1440×900 and 390×844: /join hero renders, drag spins it, CTA scrolls to `#community`; /events ticket stack renders and shuffles, robot dribbles, and at the page end the robot and goal draw over the footer with nothing overlapping. /projects still shows the snake + PixelCore. No console errors. Screenshots reviewed.
+
+**Not verified:** real GPU / touch devices, tablet widths, reduced-motion and no-WebGL modes in a browser, robot tricks on click, client-side navigation into and out of /events (components remount per route by design).

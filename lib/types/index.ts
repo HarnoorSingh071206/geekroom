@@ -438,3 +438,204 @@ export interface SocialLink {
   /** Path relative to /public/icons/ or a Lucide icon name */
   icon: string;
 }
+
+// ============================================================
+// PIXEL CORE (global scroll-driven voxel companion)
+// ============================================================
+
+export interface PixelCoreStage {
+  /** Text rendered with the 5×7 font in lib/data/pixelFont.ts */
+  glyphs: string;
+  /** Short lowercase caption shown under the core while this stage is formed */
+  label: string;
+  /** CSS colour token, e.g. "var(--color-gr-info)" */
+  color: string;
+}
+
+// ============================================================
+// SKILL CIRCUIT (homepage "every skill connects" section)
+// ============================================================
+
+export interface SkillCircuitCopy {
+  /** Small pixel-font kicker above the heading */
+  kicker: string;
+  heading: string;
+  /** Readout while the board is still powering up (scroll) */
+  poweringHint: string;
+  /** Readout once every chip is lit */
+  linkedHint: string;
+  /** Readout after the first chip of a pair is picked */
+  pickSecondHint: string;
+}
+
+// ============================================================
+// SKILL CITY (homepage "every skill connects" 3D section)
+// ============================================================
+
+export interface SkillCityCopy {
+  kicker: string;
+  heading: string;
+  /** Readout while the city is still being built (scroll) */
+  buildingHint: string;
+  /** Readout once every building is complete */
+  builtHint: string;
+}
+
+// ============================================================
+// BUILDER CARD PACKS (homepage domains & culture section)
+// ============================================================
+
+export interface CardPacksCopy {
+  kicker: string;
+  headingLead: string;
+  /** Highlighted middle part of the heading */
+  headingAccent: string;
+  headingTail: string;
+  /** Label before the pack quick-jump tabs */
+  jumpLabel: string;
+}
+
+// ============================================================
+// SQUAD FORGE (homepage "See Geek Room at work" section)
+// ============================================================
+
+export interface SquadForgeCopy {
+  kicker: string;
+  heading: string;
+  subheading: string;
+  teamsCtaLabel: string;
+  teamsCtaHref: string;
+  joinCtaLabel: string;
+  joinCtaHref: string;
+  moreCtaLabel: string;
+  moreCtaHref: string;
+}
+
+// ============================================================
+// PROOF FORGE (homepage closing section)
+// ============================================================
+
+export interface ProofForgeCopy {
+  kicker: string;
+  lead: string;
+  accent: string;
+  curiousLabel: string;
+  proofLabel: string;
+  joinCtaLabel: string;
+  joinCtaHref: string;
+  teamsCtaLabel: string;
+  teamsCtaHref: string;
+}
+
+// ============================================================
+// ARCHIVE — Commit Tunnel (/archive)
+// ============================================================
+
+/** UI copy for the /archive Commit Tunnel. Chapters come from SocietyStory.milestones. */
+export interface ArchiveCopy {
+  backLabel: string;
+  kicker: string;
+  headingLead: string;
+  headingAccent: string;
+  intro: string;
+  scrollHint: string;
+  pickHint: string;
+  headLabel: string;
+  headTitle: string;
+  headStatus: string;
+  closingNote: string;
+  ctaLabel: string;
+  ctaHref: string;
+}
+
+// ============================================================
+// PROJECTS PAGE — copy (/projects)
+// ============================================================
+
+/** UI copy for /projects and its 3D Project Bench. Projects come from lib/data/projects.ts. */
+export interface ProjectsPageCopy {
+  backLabel: string;
+  kicker: string;
+  heading: string;
+  intro: string;
+  benchHint: string;
+  projectsHeading: string;
+  statusLabels: Record<ProjectStatus, string>;
+  techLabel: string;
+  githubLabel: string;
+  liveLabel: string;
+  linksPending: string;
+  openSlotLabel: string;
+  openSlotTitle: string;
+  openSlotBody: string;
+  pitchLabel: string;
+  pitchHref: string;
+  achievementsHeading: string;
+  achievementsEmptyTitle: string;
+  achievementsEmptyBody: string;
+}
+
+// ============================================================
+// JOIN PAGE — copy (/join)
+// ============================================================
+
+export interface JoinAudience {
+  label: string;
+  description: string;
+}
+
+export interface JoinStep {
+  title: string;
+  description: string;
+}
+
+/** All /join content. Social links stay in lib/data/config.ts (`socialLinks`). */
+export interface JoinPageCopy {
+  backLabel: string;
+  kicker: string;
+  heading: string;
+  intro: string;
+  heroCtaLabel: string;
+  heroCtaHref: string;
+  spinHint: string;
+  stepsHeading: string;
+  steps: JoinStep[];
+  audienceHeading: string;
+  audiences: JoinAudience[];
+  findUsHeading: string;
+  comingSoonLabel: string;
+  formHeading: string;
+  formBody: string;
+  formStatus: string;
+  formFallbackLead: string;
+  formFallbackLink: string;
+  teamsCtaLabel: string;
+  teamsCtaHref: string;
+}
+
+// ============================================================
+// EVENTS PAGE — copy (/events)
+// ============================================================
+
+/** UI copy for /events and its 3D ticket stack. Events come from lib/data/events.ts. */
+export interface EventsPageCopy {
+  backLabel: string;
+  kicker: string;
+  heading: string;
+  intro: string;
+  shuffleHint: string;
+  upcomingHeading: string;
+  pastHeading: string;
+  emptyTitle: string;
+  emptyBody: string;
+  moreSoonLabel: string;
+  moreSoonTitle: string;
+  registerLabel: string;
+  registrationPending: string;
+  venuePending: string;
+  audienceLabels: Record<Event["audience"], string>;
+  ctaHeading: string;
+  ctaBody: string;
+  ctaLabel: string;
+  ctaHref: string;
+}
